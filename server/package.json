@@ -1,0 +1,1 @@
+{"dependencies":{"dotenv":"^16.4.5"},"description":"Proxy opsional CekDulu untuk mode ber-key CoinGecko API","license":"MIT","main":"proxy.js","name":"cekdulu-server","scripts":{"start":"node proxy.js"},"version":"0.1.0"}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CekDulu — Cek dulu sebelum beli</title>
+<meta name="description" content="CekDulu: cek token Solana sebelum beli. Verdict hijau/kuning/merah dengan alasan berbahasa Indonesia, harga dalam Rupiah, dan daftar pantau. Sinyal risiko, bukan saran keuangan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">🔍 <strong>CekDulu</strong> <span class="brand-sub" data-i18n="brandSub">cek dulu sebelum beli</span></a>
+    <nav class="topnav">
+      <a href="#cek" data-i18n="navCheck">Cek Token</a>
+      <a href="#dompet" data-i18n="navWallet">Cek Dompet</a>
+      <a href="#pantau" data-i18n="navWatch">Daftar Pantau</a>
+      <a href="#belajar" data-i18n="navLearn">Belajar</a>
+    </nav>
+    <button id="langToggle" class="lang-btn" type="button" aria-label="Ganti bahasa / Switch language">EN</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="cek">
+    <h1 data-i18n="heroTitle">Cek dulu sebelum beli.</h1>
+    <p class="hero-sub" data-i18n="heroSub">Tempel alamat token Solana, atau cari berdasarkan nama. CekDulu memberi verdict <strong>Hijau / Kuning / Merah</strong> dengan alasan yang bisa dipahami pemula — harga tampil dalam Rupiah.</p>
+
+    <form id="checkForm" class="check-form" autocomplete="off">
+      <label class="sr-only" for="tokenInput" data-i18n="inputLabel">Alamat token atau nama token</label>
+      <input id="tokenInput" type="text" spellcheck="false"
+        data-i18n-ph="inputPh" placeholder="Tempel alamat token Solana, mis. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">
+      <button type="submit" class="btn-primary" data-i18n="checkBtn">Cek Token</button>
+    </form>
+    <p class="examples"><span data-i18n="tryLabel">Coba contoh:</span>
+      <button type="button" class="chip" data-token="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+      <button type="button" class="chip" data-token="4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R">RAY</button>
+      <button type="button" class="chip" data-token="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+      <button type="button" class="chip" data-token="So11111111111111111111111111111111111111112">SOL</button>
+    </p>
+    <p id="statusLine" class="status" role="status" aria-live="polite"></p>
+    <p id="queueLine" class="queue" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="result" class="result" hidden>
+    <article class="card verdict-card" id="verdictCard">
+      <div class="verdict-head">
+        <div>
+          <h2 id="tokenName">—</h2>
+          <p class="token-meta"><span id="tokenSymbol">—</span> · <code id="tokenAddr">—</code>
+            <button type="button" id="copyAddr" class="mini-btn" data-i18n="copy">Salin</button>
+          </p>
+          <p class="token-meta" id="tokenExtra"></p>
+        </div>
+        <div class="verdict-badge" id="verdictBadge">
+          <span class="verdict-word" id="verdictWord">—</span>
+          <span class="verdict-score" id="verdictScore"></span>
+        </div>
+      </div>
+      <p class="verdict-summary" id="verdictSummary"></p>
+      <ul class="reasons" id="reasonsList"></ul>
+      <div class="card-actions">
+        <button type="button" id="watchAdd" class="btn-secondary" data-i18n="addWatch">＋ Tambah ke Daftar Pantau</button>
+        <button type="button" id="shareWa" class="btn-wa" data-i18n="shareWa">Bagikan ke WA</button>
+        <button type="button" id="copyLink" class="btn-secondary" data-i18n="copyLink">Salin Link</button>
+        <a id="jupiterLink" class="btn-jup" href="#" target="_blank" rel="noopener" hidden data-i18n="buyJup">Beli lewat Jupiter ↗</a>
+      </div>
+      <p class="attrib">Data by CoinGecko API</p>
+    </article>
+
+    <article class="card price-card">
+      <h3 data-i18n="priceTitle">Harga dalam Rupiah</h3>
+      <p class="price-big"><span id="priceIdr">—</span> <span class="price-change" id="priceChange"></span></p>
+      <p class="price-sub"><span id="priceUsd">—</span> · <span id="priceMeta">—</span></p>
+      <canvas id="chart" width="640" height="180" aria-label="Grafik harga 7 hari"></canvas>
+      <p class="chart-note" id="chartNote"></p>
+      <div class="calc">
+        <label for="calcAmount" data-i18n="calcLabel">Kalau aku punya Rp100.000, dapat berapa token?</label>
+        <div class="calc-row">
+          <span class="calc-prefix">Rp</span>
+          <input id="calcAmount" type="number" min="0" step="1000" value="100000">
+          <span class="calc-out" id="calcOut">—</span>
+        </div>
+      </div>
+      <p class="attrib">Data by CoinGecko API</p>
+    </article>
+  </section>
+
+  <section id="dompet" class="card">
+    <h2 data-i18n="walletTitle">Cek isi dompet (hanya baca)</h2>
+    <p data-i18n="walletSub">Tempel alamat dompet Solana. CekDulu menampilkan token SPL di dompet itu dan memberi verdict untuk masing-masing — tanpa menghubungkan dompet, tanpa tanda tangan, tanpa biaya.</p>
+    <form id="walletForm" class="check-form" autocomplete="off">
+      <label class="sr-only" for="walletInput" data-i18n="walletLabel">Alamat dompet Solana</label>
+      <input id="walletInput" type="text" spellcheck="false" data-i18n-ph="walletPh" placeholder="Alamat dompet Solana, mis. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA…">
+      <button type="submit" class="btn-primary" data-i18n="walletBtn">Cek Dompet</button>
+    </form>
+    <p id="walletStatus" class="status" role="status" aria-live="polite"></p>
+    <ul id="walletList" class="wallet-list"></ul>
+    <p class="attrib">Data by CoinGecko API</p>
+  </section>
+
+  <section id="pantau" class="card">
+    <h2 data-i18n="watchTitle">Daftar Pantau</h2>
+    <p data-i18n="watchSub">Token yang kamu pantau disimpan di perangkat ini saja (localStorage). Setiap kali dibuka, CekDulu mengecek ulang dan memberi tahu kalau ada yang berubah.</p>
+    <ul id="watchList" class="watch-list"></ul>
+    <p id="watchEmpty" class="muted" data-i18n="watchEmpty">Belum ada token di Daftar Pantau. Cek sebuah token lalu tekan “Tambah ke Daftar Pantau”.</p>
+    <p class="attrib">Data by CoinGecko API</p>
+  </section>
+
+  <section id="belajar">
+    <h2 data-i18n="learnTitle">Mode Pemula — Belajar dulu, 5 menit</h2>
+    <p data-i18n="learnSub">Lima istilah yang paling sering muncul di verdict. Kalau kamu paham lima ini, kamu sudah lebih siap dari kebanyakan pembeli koin viral.</p>
+    <div class="glossary" id="glossary"></div>
+  </section>
+</main>
+
+<footer class="footer wrap">
+  <p><strong data-i18n="disclaimerTitle">Penting:</strong> <span data-i18n="disclaimer">CekDulu memberi sinyal risiko, bukan saran keuangan. Verdict dihitung dari data onchain yang tersedia saat dicek dan bisa berubah kapan saja. Selalu lakukan riset sendiri sebelum membeli apa pun.</span></p>
+  <p class="attrib">Data by CoinGecko API · GeckoTerminal · <span data-i18n="footerNote">Dibangun untuk Long Tail – CoinGecko API Hackathon on Solana, Consumer Apps track.</span></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
