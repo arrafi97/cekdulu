@@ -45,8 +45,8 @@ code{font-size:.85em;word-break:break-all}
 .examples{font-size:.9rem;color:var(--muted)}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;margin:2px;cursor:pointer;font-weight:600}
 .chip:hover{border-color:var(--brand);color:var(--brand)}
-.status{color:var(--brand);font-weight:600;min-height:1.4em}
-.queue{color:var(--muted);font-size:.9rem;min-height:1.2em}
+.status{color:var(--brand);font-weight:600;min-height:1.4em;margin:.3em auto 0;max-width:640px}
+.queue{color:var(--muted);font-size:.9rem;min-height:0;margin:0 auto;max-width:640px}
 
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
@@ -124,3 +124,42 @@ code{font-size:.85em;word-break:break-all}
   .verdict-badge{min-width:110px}
   .price-big{font-size:1.5rem}
 }
+
+/* ---- polish 2 Des: onboarding, states, mobile ---- */
+.result,.card{scroll-margin-top:72px}
+.attrib a{color:var(--muted)}
+.privacy-note{font-size:.85rem;color:var(--muted);margin:.2em 0 0}
+.status.err{color:var(--red)}
+.retry-btn{margin-left:6px;font-weight:600}
+.btn-primary:disabled,.chip:disabled{opacity:.6;cursor:progress}
+.btn-primary.loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn-primary.loading::before{animation:none}}
+.howto{max-width:640px;margin:18px auto 4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.howto-title{font-size:1.05rem;margin:0 0 8px}
+.howto-steps{list-style:none;padding:0;margin:0}
+.howto-steps li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:.95rem}
+.step-n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+.legend{list-style:none;padding:0;margin:12px 0 4px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.legend .pill{display:inline-block;min-width:74px;text-align:center;margin-right:6px}
+.what-addr{margin-top:10px;font-size:.92rem}
+.what-addr summary{cursor:pointer;color:var(--brand);font-weight:600}
+.what-addr p{color:var(--muted)}
+.pick-box{max-width:640px;margin:12px auto;text-align:left}
+.pick-list{list-style:none;padding:0;margin:8px 0}
+.pick-btn{width:100%;text-align:left;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;font:inherit;color:inherit}
+.pick-btn:hover{border-color:var(--brand)}
+.pick-liq{color:var(--muted);font-size:.9rem}
+.pick-btn code{flex:1 1 100%;color:var(--muted)}
+.verdict-note{font-size:.85rem;font-weight:600;color:var(--muted);margin-top:12px}
+@media (max-width:640px){
+  .card{padding:16px}
+  .card-actions > *{flex:1 1 auto;text-align:center}
+  .brand-sub{display:none}
+  .verdict-head{flex-direction:column-reverse}
+  .verdict-badge{align-self:stretch}
+  .calc-row input{width:100%;flex:1 1 140px}
+}
+.cg-badge{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 8px}
+.cg-badge.yes{background:var(--green-bg);color:var(--green)}
+.cg-badge.no{background:var(--yellow-bg);color:var(--yellow)}

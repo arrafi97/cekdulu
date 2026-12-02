@@ -62,16 +62,15 @@ Tidak ada build step, tidak ada dependensi, tidak ada API key. Browser langsung 
 
 ### Mode server (untuk juri / produksi, butuh CoinGecko API key sendiri)
 
-Mode keyless cocok untuk demo, tetapi CoinGecko menyarankan API key untuk penggunaan produksi. Proxy kecil di `server/` meneruskan panggilan dengan key dari `.env` (tidak pernah di-commit):
+Mode keyless cocok untuk demo, tetapi CoinGecko menyarankan API key untuk penggunaan produksi. Proxy kecil di `server/` (Node ≥ 20.12, tanpa dependensi) meneruskan panggilan dengan key dari `.env` (tidak pernah di-commit; key tidak pernah dikirim ke browser):
 
 ```bash
+cp .env.example .env   # isi COINGECKO_API_KEY; CG_KEY_TYPE=pro (Analyst/berbayar) atau demo
 cd server
-cp .env.example .env   # isi COINGECKO_API_KEY dengan key kamu
-npm install
 npm start              # proxy di http://localhost:3000
 ```
 
-Lalu buka aplikasi dengan `?api=http://localhost:3000` — semua panggilan CoinGecko/GeckoTerminal dialihkan lewat proxy.
+Lalu buka aplikasi dengan `?api=http://localhost:3000`. Dengan key `pro`, panggilan CoinGecko pergi ke `pro-api.coingecko.com` (header `x-cg-pro-api-key`) dan panggilan GeckoTerminal dipetakan ke endpoint onchain CoinGecko (`/api/v2/X` → `/api/v3/onchain/X`). Dengan key `demo`, dipakai `api.coingecko.com` + `x-cg-demo-api-key`. Tanpa key, proxy hanya meneruskan ke endpoint keyless.
 
 ## How CoinGecko API is used
 
@@ -82,41 +81,51 @@ Data by CoinGecko API — atribusi "Data by CoinGecko API" tampil di setiap kart
 | `GET api.geckoterminal.com/api/v2/networks/solana/tokens/{address}/info` | mint/freeze authority, honeypot, holder count + distribusi top-10, developer holding %, GT Score, nama/simbol, CoinGecko coin id |
 | `GET api.geckoterminal.com/api/v2/networks/solana/tokens/{address}/pools` | likuiditas (reserve_in_usd), umur pool, volume & transaksi jual/beli 24 jam, harga USD |
 | `GET api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/ohlcv/day?aggregate=1&limit=7` | grafik mini harga 7 hari |
-| `GET api.geckoterminal.com/api/v2/search?query=` | pencarian token berdasarkan nama/ticker |
-| `GET api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr,usd` | kurs USD→IDR |
-| `GET api.coingecko.com/api/v3/simple/price?ids={coin}&vs_currencies=idr,usd&include_24hr_change=true` | harga IDR + perubahan 24 jam (jika token terdaftar di CoinGecko) |
+| `GET api.geckoterminal.com/api/v2/search/pools?query=&network=solana` | pencarian token berdasarkan nama/ticker |
+| `GET api.geckoterminal.com/api/v2/networks/solana/tokens/multi/{a,b,…}` | menandai kandidat pencarian yang **terdaftar di CoinGecko** (penangkal token tiruan) |
+| `GET api.coingecko.com/api/v3/simple/price?ids=tether,{coin}&vs_currencies=idr,usd&include_24hr_change=true` | **satu panggilan** untuk harga IDR + perubahan 24 jam token **dan** kurs USDT→IDR (dipakai untuk mengubah likuiditas/harga USD ke Rupiah; disimpan 6 jam) |
 
-**Batas keyless & mitigasi:** endpoint keyless CoinGecko dibatasi ~5 panggilan/menit per IP. CekDulu memakai cache browser 60 detik (sessionStorage) dan antrean permintaan (panggilan CoinGecko dijeda 12 detik, GeckoTerminal 1 detik) dengan pesan "tunggu sebentar" yang terlihat. Satu pengecekan token memakai 2–3 panggilan. Mode server (di atas) adalah jalur produksi dengan key.
+**Batas keyless & mitigasi:** endpoint keyless dibatasi per IP (GeckoTerminal ~30 panggilan/menit, CoinGecko lebih ketat). CekDulu memakai cache browser 60 detik (sessionStorage), antrean per host (CoinGecko dijeda 6 detik, GeckoTerminal 2,1 detik), dan bila tetap kena 429, satu kali coba ulang otomatis dengan hitung mundur yang terlihat — lalu tombol "Coba lagi". Satu pengecekan token memakai 1 panggilan CoinGecko + 3 panggilan GeckoTerminal. Mode server (di atas) adalah jalur produksi dengan key.
+
+**Cara verdict dihitung (ringkas):** setiap aturan menghasilkan alasan Merah/Kuning/Hijau; alasan Merah selalu ditampilkan lebih dulu. Pool utama = pool dengan trader unik 24 jam terbanyak di mana token itu adalah token dasar (angka cadangan saja bisa dipalsukan); likuiditas = total pool yang aktif (≥ 25 trader/24 jam). Kalau dua atau lebih data keamanan (mint, freeze, distribusi holder) kosong, verdict paling bagus hanya **Kuning — data belum lengkap**. CekDulu tidak pernah menebak data yang kosong.
 
 ## How Solana is used
 
 - Semua pengecekan berjalan di atas **data onchain Solana**: token mint, pool DEX (Raydium/dll.), holder, dan otoritas token — semuanya dari jaringan Solana.
-- **Cek isi dompet (read-only):** aplikasi memanggil RPC publik Solana `getTokenAccountsByOwner` (program Token) untuk membaca akun token SPL sebuah alamat dompet, lalu menjalankan mesin risiko CekDulu pada tiap token. Tidak ada koneksi dompet, tidak ada tanda tangan, tidak ada transaksi.
-- **Beli lewat Jupiter:** untuk token berv verdict Hijau saja, tersedia deep link ke Jupiter Swap (`jup.ag/swap/SOL-<mint>`). Ini hanya tautan — tidak ada kode swap dan tidak ada penanganan uang di aplikasi.
+- **Cek isi dompet (read-only):** aplikasi memanggil RPC publik Solana `getTokenAccountsByOwner` (program Token **dan** Token-2022) untuk membaca akun token SPL sebuah alamat dompet, lalu menjalankan mesin risiko CekDulu pada tiap token. Tidak ada koneksi dompet, tidak ada tanda tangan, tidak ada transaksi.
+- **Beli lewat Jupiter:** untuk token ber-verdict Hijau saja, tersedia deep link ke Jupiter Swap (`jup.ag/swap/SOL-<mint>`). Ini hanya tautan — tidak ada kode swap dan tidak ada penanganan uang di aplikasi.
 - Integrasi yang direncanakan berikutnya: wallet scan otomatis setelah RPC publik stabil, dan Solana Action/Blink "Cek token ini" (butuh endpoint server).
 
 ## Screenshot
 
-> Screenshot diambil 2 Des 2026 saat pengujian lokal (JUP, RAY, BONK).
+> Diambil 2 Des 2026 malam, lebar layar ponsel 375 px, data live.
 
-- `../hidden_files/long-tail/screenshots/` — lihat folder screenshot di repo kerja (tidak di-commit ke repo publik ini; screenshot final ada di bawah).
-
-![Cek token JUP — verdict Hijau](screenshots/cek-jup.png)
-![Cek token RAY — verdict](screenshots/cek-ray.png)
-![Cek token BONK — verdict](screenshots/cek-bonk.png)
+![Beranda dengan "Cara pakai" 3 langkah dan arti warna](screenshots/beranda-cara-pakai.png)
+![Cek token JUP — Kuning](screenshots/cek-jup.png)
+![Cek token RAY — Merah](screenshots/cek-ray.png)
+![Cek token BONK — Hijau](screenshots/cek-bonk.png)
+![Token pump.fun baru — Merah](screenshots/cek-token-baru-merah.png)
+![Pilih token saat nama mirip (penangkal token tiruan)](screenshots/pilih-token.png)
 ![Daftar Pantau & Belajar](screenshots/pantau-belajar.png)
 
 ## Pengujian
 
-Diuji 2 Des 2026 dengan headless Chromium terhadap API live (via mode server lokal):
+Diuji ulang 2 Des 2026 malam (WIB) dengan headless Chromium, lebar 375 px dan 1280 px, terhadap API live keyless:
 
-| Token | Hasil |
+| Kasus | Hasil |
 |---|---|
-| JUP (`JUPyiwr…DvCN`) | **KUNING** — mint/freeze dicabut, likuiditas Rp30,6 M, pool 33 bln, tapi top-10 holder 64,62% (> 50%); harga Rp4.485, Rp100.000 ≈ 22,29 JUP |
-| RAY (`4k3Dyj…X6R`) | **MERAH** — top-10 holder 82,81% (> 80%); harga Rp25.599, Rp100.000 ≈ 3,91 RAY |
-| BONK (`DezXAZ…PB263`) | **HIJAU** — mint/freeze dicabut, likuiditas Rp4,05 M, top-10 hanya 40,57%; harga Rp0,04006, Rp100.000 ≈ 2.496.562 BONK; tombol "Beli lewat Jupiter" muncul |
+| JUP (`JUPyiwr…DvCN`) | **KUNING** — mint/freeze dicabut, likuiditas aktif ±Rp64,7 miliar, terdaftar di CoinGecko, tapi top-10 holder 64,63% (> 50%); harga ±Rp4.449 |
+| RAY (`4k3Dyj…X6R`) | **MERAH** — top-10 holder 82,82% (> 80%); harga ±Rp25.357 |
+| BONK (`DezXAZ…PB263`) | **HIJAU** — mint/freeze dicabut, top-10 hanya 40,57%, terdaftar di CoinGecko; harga ±Rp0,04 |
+| SOL (wrapped) | **KUNING** — sebelumnya salah MERAH karena memilih pool palsu "MONERO / SOL" dengan cadangan miliaran dolar; kini pool utama dipilih dari trader unik |
+| Token pump.fun baru (BRAINROT, pool umur 22 menit) | **MERAH** — pool baru sekali, skor kesehatan GeckoTerminal 28/100, belum terdaftar di CoinGecko |
+| Alamat salah ketik (`…DvC0`) | pesan jelas: alamat Solana tidak pernah memakai “0” |
+| Alamat terpotong (40 karakter) | "tidak ditemukan sebagai token… mungkin alamat dompet / salah salin" |
+| Nama tak dikenal ("xyzqqnotatoken") | "Tidak ada token Solana bernama …" |
+| Nama ambigu ("bonk", "jup") | daftar pilihan; yang terdaftar di CoinGecko di atas, tiruan bertanda "Tidak terdaftar" |
+| Cek dompet (data RPC tiruan) | 3 token dicek, "1 dari 3 token berisiko MERAH" |
 
-Toggle ID/EN terverifikasi (hero, verdict, dan judul kartu berubah ke Inggris). Kasus uji lain: alamat salah → pesan "Token tidak ditemukan"; token baru/pool kecil → Merah dengan alasan likuiditas & umur pool; field kosong (mis. status honeypot "unknown" di GeckoTerminal) → "data tidak tersedia", tidak pernah mengarang angka.
+Toggle ID/EN mengubah juga alasan verdict. Tidak ada scroll horizontal di 375 px.
 
 ## Yang baru sejak 1 Des 2026
 

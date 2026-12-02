@@ -11,7 +11,7 @@ const I18N = {
     heroTitle: 'Cek dulu sebelum beli.',
     heroSub: 'Tempel alamat token Solana, atau cari berdasarkan nama. CekDulu memberi verdict Hijau / Kuning / Merah dengan alasan yang bisa dipahami pemula — harga tampil dalam Rupiah.',
     inputLabel: 'Alamat token atau nama token',
-    inputPh: 'Tempel alamat token Solana, mis. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
+    inputPh: 'Tempel alamat token, atau ketik nama (mis. bonk)',
     checkBtn: 'Cek Token', tryLabel: 'Coba contoh:', copy: 'Salin',
     addWatch: '＋ Tambah ke Daftar Pantau', shareWa: 'Bagikan ke WA', copyLink: 'Salin Link',
     buyJup: 'Beli lewat Jupiter ↗',
@@ -19,7 +19,7 @@ const I18N = {
     calcLabel: 'Kalau aku punya Rp100.000, dapat berapa token?',
     walletTitle: 'Cek isi dompet (hanya baca)',
     walletSub: 'Tempel alamat dompet Solana. CekDulu menampilkan token SPL di dompet itu dan memberi verdict untuk masing-masing — tanpa menghubungkan dompet, tanpa tanda tangan, tanpa biaya.',
-    walletLabel: 'Alamat dompet Solana', walletPh: 'Alamat dompet Solana, mis. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA…',
+    walletLabel: 'Alamat dompet Solana', walletPh: 'Tempel alamat dompet Solana',
     walletBtn: 'Cek Dompet',
     watchTitle: 'Daftar Pantau',
     watchSub: 'Token yang kamu pantau disimpan di perangkat ini saja (localStorage). Setiap kali dibuka, CekDulu mengecek ulang dan memberi tahu kalau ada yang berubah.',
@@ -34,7 +34,7 @@ const I18N = {
     noData: 'data tidak tersedia',
     checking: 'Mengecek token…', searching: 'Mencari token…',
     queueWait: 'Antrean API CoinGecko (batas keyless ~5 panggilan/menit) — mohon tunggu sebentar…',
-    errNotFound: 'Token tidak ditemukan. Periksa alamatnya, atau coba cari berdasarkan nama.',
+    errNotFound: 'Alamat ini tidak ditemukan sebagai token Solana yang diperdagangkan. Mungkin itu alamat dompet (pakai “Cek Dompet” di bawah), token yang belum punya pool, atau alamatnya salah salin.',
     errNetwork: 'Gagal mengambil data. Periksa koneksi internetmu, lalu coba lagi.',
     errRate: 'Batas panggilan API tercapai. Tunggu sekitar 1 menit lalu coba lagi.',
     addedWatch: 'Ditambahkan ke Daftar Pantau.',
@@ -43,8 +43,8 @@ const I18N = {
     linkCopied: 'Link disalin.',
     addrCopied: 'Alamat disalin.',
     walletChecking: 'Membaca isi dompet… (hanya baca, tanpa tanda tangan)',
-    walletEmpty: 'Dompet ini tidak punya token SPL, atau alamatnya salah.',
-    walletErr: 'Tidak bisa membaca dompet dari RPC publik saat ini. Coba lagi nanti.',
+    walletEmpty: 'Dompet ini tidak menyimpan token apa pun selain SOL (atau belum pernah dipakai).',
+    walletErr: 'RPC Solana publik gratis menolak permintaan ini (sering terjadi untuk dompet yang isinya sangat banyak, atau saat server sibuk). Coba lagi sebentar lagi, atau cek token satu per satu di atas.',
     changed: '⚠ Berubah sejak terakhir dicek: ',
     unchanged: 'Tidak ada perubahan sejak terakhir dicek.',
     chartNote: 'Grafik 7 hari terakhir (harga penutupan harian, pool terbesar).',
@@ -54,8 +54,40 @@ const I18N = {
     summaryGreen: 'Tidak ada sinyal bahaya dari data yang tersedia. Tetap lakukan riset sendiri — hijau bukan berarti aman 100%.',
     summaryYellow: 'Ada beberapa hal yang perlu diperhatikan sebelum membeli. Baca alasannya di bawah.',
     summaryRed: 'Banyak sinyal bahaya. Sebaiknya jangan beli sebelum memahami risikonya.',
-    summaryNoData: 'Sebagian data tidak tersedia, jadi verdict ini tidak lengkap. Hati-hati.',
+    summaryNoData: 'Catatan: sebagian data tidak tersedia, jadi verdict ini belum lengkap.',
     lastChecked: 'Terakhir dicek',
+    errTypoChars: 'Sepertinya ada salah ketik di alamat: alamat Solana tidak pernah memakai huruf/angka {c}. Salin ulang alamatnya langsung dari sumbernya.',
+    errTypoLen: 'Alamat ini {n} karakter, padahal alamat Solana panjangnya 32–44 karakter. Mungkin terpotong waktu disalin — salin ulang dari sumbernya.',
+    errEmpty: 'Tempel dulu alamat token, atau ketik namanya (mis. bonk).',
+    errNotFoundName: 'Tidak ada token Solana bernama “{q}”. Coba ejaan lain, atau tempel alamat tokennya.',
+    rateRetry: 'Server data lagi sibuk (batas gratis tercapai). Mencoba lagi otomatis dalam {s} detik…',
+    rateShort: 'sibuk',
+    retry: 'Coba lagi',
+    pickPrompt: 'Ada beberapa token dengan nama mirip. Pilih yang benar — hati-hati, penipu sering membuat token tiruan dengan nama sama.',
+    pickTitle: 'Pilih token yang kamu maksud',
+    pickWarn: 'Token yang terdaftar di CoinGecko tampil paling atas. Hati-hati dengan token “tidak terdaftar” yang namanya sama — itu sering token tiruan. Cocokkan alamatnya dengan sumber resmi.',
+    noDataNote: 'CekDulu tidak menebak data yang kosong.',
+    healthScore: 'Skor kesehatan',
+    cgListed: 'Terdaftar di CoinGecko', cgNotListed: 'Tidak terdaftar di CoinGecko',
+    rateApprox: 'kurs Rupiah perkiraan',
+    chgMintOn: 'mint authority AKTIF lagi', chgMintOff: 'mint authority dicabut',
+    chgLiq: 'likuiditas turun {n}%', chgVerdict: 'verdict berubah {a} → {b}',
+    removeWatch: 'Hapus dari Daftar Pantau',
+    walletNeed: 'Tempel dulu alamat dompet Solana.',
+    walletBadAddr: 'Itu bukan alamat dompet Solana yang valid. Salin ulang dari aplikasi dompetmu (mis. Phantom → Salin alamat).',
+    walletFound: '{n} token ditemukan di dompet ini. Mengecek satu per satu…',
+    walletFirst: '(Yang dicek: {n} pertama.)',
+    walletReds: '{r} dari {n} token yang dicek berisiko MERAH.',
+    walletNoReds: 'Tidak ada token MERAH dari {n} token yang berhasil dicek.',
+    detail: 'Lihat detail',
+    howTitle: 'Cara pakai (30 detik)',
+    how1: 'Salin alamat token dari grup WA/Telegram, atau ketik namanya (mis. “bonk”).',
+    how2: 'Tempel di kotak atas, lalu tekan Cek Token.',
+    how3: 'Baca warnanya dan alasannya. Ketuk “Kenapa ini penting?” untuk penjelasan sederhana.',
+    legendGreen: 'tidak ada sinyal bahaya', legendYellow: 'ada yang perlu diwaspadai', legendRed: 'banyak sinyal bahaya',
+    whatAddr: 'Apa itu alamat token?', whatAddrText: 'Setiap token di Solana punya “alamat” unik — deretan 32–44 huruf dan angka, mis. JUPyiwr…. Nama token bisa ditiru siapa saja, tapi alamat tidak. Karena itu, cek alamatnya, bukan cuma namanya.',
+    verdictNote: 'Sinyal risiko, bukan saran keuangan.',
+    privacyNote: 'Tidak perlu login, tidak perlu hubungkan dompet. Gratis.',
   },
   en: {
     brandSub: 'check before you buy', navCheck: 'Check Token', navWallet: 'Check Wallet',
@@ -63,7 +95,7 @@ const I18N = {
     heroTitle: 'Check before you buy.',
     heroSub: 'Paste a Solana token address, or search by name. CekDulu gives a Green / Yellow / Red verdict with reasons a beginner can understand — prices shown in Rupiah.',
     inputLabel: 'Token address or token name',
-    inputPh: 'Paste a Solana token address, e.g. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
+    inputPh: 'Paste a token address, or type a name (e.g. bonk)',
     checkBtn: 'Check Token', tryLabel: 'Try an example:', copy: 'Copy',
     addWatch: '＋ Add to Watchlist', shareWa: 'Share to WhatsApp', copyLink: 'Copy Link',
     buyJup: 'Buy via Jupiter ↗',
@@ -71,7 +103,7 @@ const I18N = {
     calcLabel: 'If I have Rp100,000, how many tokens do I get?',
     walletTitle: 'Check a wallet (read-only)',
     walletSub: 'Paste a Solana wallet address. CekDulu lists the SPL tokens in that wallet and gives each one a verdict — no wallet connection, no signing, no cost.',
-    walletLabel: 'Solana wallet address', walletPh: 'Solana wallet address, e.g. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA…',
+    walletLabel: 'Solana wallet address', walletPh: 'Paste a Solana wallet address',
     walletBtn: 'Check Wallet',
     watchTitle: 'Watchlist',
     watchSub: 'Tokens you watch are stored only on this device (localStorage). Every time you open the app, CekDulu re-checks them and tells you if anything changed.',
@@ -86,7 +118,7 @@ const I18N = {
     noData: 'data unavailable',
     checking: 'Checking token…', searching: 'Searching token…',
     queueWait: 'CoinGecko API queue (keyless limit ~5 calls/min) — please wait a moment…',
-    errNotFound: 'Token not found. Check the address, or try searching by name.',
+    errNotFound: 'This address is not a traded Solana token. It may be a wallet address (use “Check Wallet” below), a token without a pool yet, or a mis-copied address.',
     errNetwork: 'Could not fetch data. Check your connection and try again.',
     errRate: 'API rate limit reached. Wait about 1 minute and try again.',
     addedWatch: 'Added to Watchlist.',
@@ -95,8 +127,8 @@ const I18N = {
     linkCopied: 'Link copied.',
     addrCopied: 'Address copied.',
     walletChecking: 'Reading wallet… (read-only, no signing)',
-    walletEmpty: 'This wallet holds no SPL tokens, or the address is wrong.',
-    walletErr: 'Could not read the wallet from the public RPC right now. Try again later.',
+    walletEmpty: 'This wallet holds no tokens other than SOL (or has never been used).',
+    walletErr: 'The free public Solana RPC refused this request (common for wallets holding very many tokens, or when the server is busy). Try again shortly, or check tokens one by one above.',
     changed: '⚠ Changed since last check: ',
     unchanged: 'No change since last check.',
     chartNote: 'Last 7 days (daily closing price, largest pool).',
@@ -106,8 +138,40 @@ const I18N = {
     summaryGreen: 'No danger signals in the available data. Still do your own research — green does not mean 100% safe.',
     summaryYellow: 'There are a few things to watch before buying. Read the reasons below.',
     summaryRed: 'Many danger signals. Better not to buy before you understand the risks.',
-    summaryNoData: 'Some data is unavailable, so this verdict is incomplete. Be careful.',
+    summaryNoData: 'Note: some data is unavailable, so this verdict is incomplete.',
     lastChecked: 'Last checked',
+    errTypoChars: 'Looks like a typo in the address: Solana addresses never use {c}. Copy the address again straight from the source.',
+    errTypoLen: 'This address has {n} characters, but Solana addresses are 32–44 characters long. It may have been cut off when copied — copy it again.',
+    errEmpty: 'Paste a token address first, or type its name (e.g. bonk).',
+    errNotFoundName: 'No Solana token called “{q}”. Try another spelling, or paste the token address.',
+    rateRetry: 'The data server is busy (free limit reached). Retrying automatically in {s} s…',
+    rateShort: 'busy',
+    retry: 'Try again',
+    pickPrompt: 'Several tokens share a similar name. Pick the right one — scammers often launch copycat tokens with the same name.',
+    pickTitle: 'Pick the token you mean',
+    pickWarn: 'Tokens listed on CoinGecko come first. Be careful with “not listed” tokens using the same name — they are often copycats. Match the address against an official source.',
+    noDataNote: 'CekDulu never guesses missing data.',
+    healthScore: 'Health score',
+    cgListed: 'Listed on CoinGecko', cgNotListed: 'Not listed on CoinGecko',
+    rateApprox: 'approximate Rupiah rate',
+    chgMintOn: 'mint authority ACTIVE again', chgMintOff: 'mint authority revoked',
+    chgLiq: 'liquidity down {n}%', chgVerdict: 'verdict changed {a} → {b}',
+    removeWatch: 'Remove from Watchlist',
+    walletNeed: 'Paste a Solana wallet address first.',
+    walletBadAddr: 'That is not a valid Solana wallet address. Copy it again from your wallet app (e.g. Phantom → Copy address).',
+    walletFound: '{n} tokens found in this wallet. Checking them one by one…',
+    walletFirst: '(Checking the first {n}.)',
+    walletReds: '{r} of {n} checked tokens are RED risk.',
+    walletNoReds: 'No RED tokens among the {n} tokens checked.',
+    detail: 'See details',
+    howTitle: 'How to use (30 seconds)',
+    how1: 'Copy a token address from a WhatsApp/Telegram group, or type its name (e.g. “bonk”).',
+    how2: 'Paste it in the box above and press Check Token.',
+    how3: 'Read the colour and the reasons. Tap “Why does this matter?” for a plain explanation.',
+    legendGreen: 'no danger signals', legendYellow: 'some things to watch', legendRed: 'many danger signals',
+    whatAddr: 'What is a token address?', whatAddrText: 'Every Solana token has a unique “address” — a string of 32–44 letters and digits, e.g. JUPyiwr…. Anyone can copy a token’s name, but not its address. So check the address, not just the name.',
+    verdictNote: 'Risk signals, not financial advice.',
+    privacyNote: 'No login, no wallet connection. Free.',
   },
 };
 let LANG = localStorage.getItem('cekdulu-lang') || 'id';
@@ -130,21 +194,49 @@ const fmtUsd = (n) => {
   return '$' + n.toLocaleString('en-US', { minimumSignificantDigits: 1, maximumSignificantDigits: 4 });
 };
 const fmtNum = (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(n);
+// Rupiah besar ditulis seperti orang Indonesia membacanya: "Rp30,4 miliar".
+const fmtIDRShort = (n) => {
+  if (n == null || isNaN(n)) return '—';
+  const u = LANG === 'id'
+    ? [[1e12, 'triliun'], [1e9, 'miliar'], [1e6, 'juta']]
+    : [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
+  for (const [v, w] of u) if (Math.abs(n) >= v) return 'Rp' + new Intl.NumberFormat(LANG === 'id' ? 'id-ID' : 'en-US', { maximumFractionDigits: 1 }).format(n / v) + ' ' + w;
+  return fmtIDR(n);
+};
 const fmtCompact = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
 const isAddress = (s) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s.trim());
+/* Deteksi salah ketik alamat: pemula sering menyalin alamat terpotong atau
+   tertukar huruf. Base58 tidak memakai 0, O, I, l. Kembalikan kode masalah
+   atau null bila input tidak tampak seperti alamat (berarti: cari nama). */
+function addressProblem(raw) {
+  const s = raw.trim();
+  if (!s || /\s/.test(s) || s.length < 25) return null; // nama/ticker biasa
+  if (!/^[0-9A-Za-z]+$/.test(s)) return null;
+  const bad = [...new Set(s.match(/[0OIl]/g) || [])];
+  if (bad.length) return { code: 'chars', chars: bad };
+  if (s.length < 32 || s.length > 44) return { code: 'length', len: s.length };
+  return null;
+}
+function addressProblemText(p) {
+  if (p.code === 'chars') return t('errTypoChars').replace('{c}', p.chars.map((c) => `“${c}”`).join(', '));
+  return t('errTypoLen').replace('{n}', p.len);
+}
 function ageText(ms) {
+  const en = LANG === 'en';
   const h = ms / 3600000;
-  if (h < 1) return `${Math.max(1, Math.round(ms / 60000))} mnt`;
-  if (h < 24) return `${Math.round(h)} jam`;
+  if (h < 1) return `${Math.max(1, Math.round(ms / 60000))} ${en ? 'min' : 'menit'}`;
+  if (h < 24) return `${Math.round(h)} ${en ? 'h' : 'jam'}`;
   const d = h / 24;
-  if (d < 30) return `${Math.round(d)} hari`;
-  return `${Math.round(d / 30)} bln`;
+  if (d < 30) return `${Math.round(d)} ${en ? 'days' : 'hari'}`;
+  if (d < 730) return `${Math.round(d / 30)} ${en ? 'months' : 'bulan'}`;
+  return `${fmtNum(Math.round(d / 36.5) / 10)} ${en ? 'years' : 'tahun'}`;
 }
 
 /* ---------- API layer: cache (60 s) + per-host request queue ---------- */
 const CACHE_TTL = 60 * 1000;
-const HOST_DELAY = { 'api.coingecko.com': 12000, 'api.geckoterminal.com': 1100 };
+const HOST_DELAY = { 'api.coingecko.com': 6000, 'api.geckoterminal.com': 2100 };
 const lastCall = {};
 const cache = new Map(); // key -> {at, data}
 function cacheGet(key) {
@@ -163,43 +255,94 @@ function cacheSet(key, data) {
    server/ (dengan API key dari .env). Tanpa param ini, browser memanggil
    endpoint keyless langsung. */
 const API_BASE = new URLSearchParams(location.search).get('api') || '';
+/* Antrean serial per host: setiap panggilan menunggu giliran, jadi dua
+   panggilan paralel tidak pernah menembak API di saat yang sama. Kena 429?
+   Tunggu (dengan hitung mundur yang terlihat) lalu coba sekali lagi. */
+const hostChain = {};
+function enqueue(host, fn) {
+  const prev = hostChain[host] || Promise.resolve();
+  const next = prev.catch(() => {}).then(fn);
+  hostChain[host] = next;
+  return next;
+}
+async function waitWithCountdown(ms, label) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const s = Math.ceil((end - Date.now()) / 1000);
+    setQueue(label.replace('{s}', s));
+    await new Promise((r) => setTimeout(r, Math.min(1000, end - Date.now())));
+  }
+  setQueue('');
+}
 async function fetchJSON(url, opts) {
   const host = new URL(url).host;
   const cacheKey = url;
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
-  const delay = HOST_DELAY[host] || 1000;
-  const wait = Math.max(0, (lastCall[host] || 0) + delay - Date.now());
-  if (wait > 0) {
-    setQueue(t('queueWait'));
-    await new Promise((r) => setTimeout(r, wait));
-  }
-  lastCall[host] = Date.now();
-  setQueue('');
-  const fetchUrl = API_BASE
-    ? `${API_BASE.replace(/\/$/, '')}/proxy?host=${host}&path=${encodeURIComponent(new URL(url).pathname + new URL(url).search)}`
-    : url;
-  const res = await fetch(fetchUrl, opts);
-  if (res.status === 429) { const e = new Error('rate'); e.code = 429; throw e; }
-  if (!res.ok) { const e = new Error('http ' + res.status); e.code = res.status; throw e; }
-  const data = await res.json();
-  cacheSet(cacheKey, data);
-  return data;
+  return enqueue(host, async () => {
+    const again = cacheGet(cacheKey);
+    if (again) return again;
+    const delay = HOST_DELAY[host] || 1000;
+    const wait = Math.max(0, (lastCall[host] || 0) + delay - Date.now());
+    if (wait > 0) {
+      setQueue(t('queueWait'));
+      await new Promise((r) => setTimeout(r, wait));
+    }
+    const fetchUrl = API_BASE
+      ? `${API_BASE.replace(/\/$/, '')}/proxy?host=${host}&path=${encodeURIComponent(new URL(url).pathname + new URL(url).search)}`
+      : url;
+    let res;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      lastCall[host] = Date.now();
+      setQueue('');
+      res = await fetch(fetchUrl, opts);
+      if (res.status !== 429 || attempt === 1) break;
+      await waitWithCountdown(host === 'api.coingecko.com' ? 30000 : 15000, t('rateRetry'));
+    }
+    if (res.status === 429) { const e = new Error('rate'); e.code = 429; throw e; }
+    if (!res.ok) { const e = new Error('http ' + res.status); e.code = res.status; throw e; }
+    const data = await res.json();
+    cacheSet(cacheKey, data);
+    return data;
+  });
 }
 function setQueue(msg) { const el = $('#queueLine'); if (el) el.textContent = msg || ''; }
 
 /* ---------- CoinGecko / GeckoTerminal ---------- */
 const GT = 'https://api.geckoterminal.com/api/v2';
 const CG = 'https://api.coingecko.com/api/v3';
-let usdIdrRate = null; // cached IDR per 1 USD
+let usdIdrRate = null; // IDR per 1 USD (dari harga USDT di CoinGecko)
+let rateApprox = false; // true bila kurs memakai cadangan, bukan data hari ini
+const RATE_KEY = 'cekdulu-usdidr';
+const RATE_FALLBACK = 18400; // cadangan kasar (kurs USDT/IDR Des 2026), hanya bila API gagal
 
-async function getUsdIdrRate() {
+function setRateFromTether(tether) {
+  if (tether?.idr && tether.usd) {
+    usdIdrRate = tether.idr / tether.usd;
+    rateApprox = false;
+    try { localStorage.setItem(RATE_KEY, JSON.stringify({ at: Date.now(), v: usdIdrRate })); } catch {}
+  }
+}
+function rateNow() {
   if (usdIdrRate) return usdIdrRate;
   try {
-    const d = await fetchJSON(`${CG}/simple/price?ids=tether&vs_currencies=idr,usd`);
-    if (d?.tether?.idr && d.tether.usd) usdIdrRate = d.tether.idr / d.tether.usd;
+    const s = JSON.parse(localStorage.getItem(RATE_KEY));
+    if (s?.v) { usdIdrRate = s.v; rateApprox = Date.now() - s.at > 6 * 3600000; return usdIdrRate; }
   } catch {}
-  return usdIdrRate || 16000; // fallback kasar, hanya dipakai bila API gagal
+  rateApprox = true;
+  return RATE_FALLBACK;
+}
+async function getUsdIdrRate() {
+  if (usdIdrRate && !rateApprox) return usdIdrRate;
+  try {
+    const s = JSON.parse(localStorage.getItem(RATE_KEY));
+    if (s?.v && Date.now() - s.at < 6 * 3600000) { usdIdrRate = s.v; rateApprox = false; return usdIdrRate; }
+  } catch {}
+  try {
+    const d = await fetchJSON(`${CG}/simple/price?ids=tether&vs_currencies=idr,usd`);
+    setRateFromTether(d?.tether);
+  } catch {}
+  return rateNow();
 }
 
 async function getTokenInfo(addr) {
@@ -214,8 +357,25 @@ async function getTokenInfo(addr) {
 async function getTokenPools(addr) {
   try {
     const d = await fetchJSON(`${GT}/networks/solana/tokens/${addr}/pools?page=1`);
-    const list = (d?.data || []).map((p) => p.attributes).filter(Boolean);
-    list.sort((a, b) => (b.reserve_in_usd || 0) - (a.reserve_in_usd || 0));
+    // Pilih pool utama dengan hati-hati:
+    // 1) utamakan pool di mana token ini adalah token DASAR (bukan pasangan),
+    //    mis. untuk SOL jangan ambil pool "MONERO / SOL";
+    // 2) urutkan dari jumlah trader unik 24 jam, bukan dari cadangan — angka
+    //    cadangan bisa dipalsukan (pool baru dengan "likuiditas" miliaran dolar
+    //    tapi hanya belasan trader pernah muncul untuk SOL).
+    const raw = (d?.data || []).filter((p) => p?.attributes);
+    const isBase = (p) => p.relationships?.base_token?.data?.id === `solana_${addr}`;
+    const traders = (a) => a.transactions?.h24?.unique_traders ?? ((a.transactions?.h24?.buys || 0) + (a.transactions?.h24?.sells || 0));
+    const based = raw.filter(isBase);
+    const list = (based.length ? based : raw).map((p) => p.attributes);
+    list.sort((a, b) => traders(b) - traders(a) || (b.reserve_in_usd || 0) - (a.reserve_in_usd || 0));
+    // Likuiditas total = jumlah cadangan pool yang benar-benar ramai dipakai
+    // (≥25 trader unik/24 jam) — pool sepi dengan angka cadangan janggal diabaikan.
+    if (list.length) {
+      const active = list.filter((a) => traders(a) >= 25);
+      const total = active.reduce((sum, a) => sum + (parseFloat(a.reserve_in_usd) || 0), 0);
+      list[0] = { ...list[0], liq_total_usd: active.length ? total : parseFloat(list[0].reserve_in_usd) || 0 };
+    }
     return list;
   } catch (e) {
     if (e.code === 404) return [];
@@ -229,26 +389,51 @@ async function getOhlcv(poolAddr) {
   } catch { return []; }
 }
 async function searchToken(q) {
-  // Onchain pool search: mengembalikan pool + base token (id "solana_<mint>")
+  // Pencarian pool onchain: kumpulkan base token unik (id "solana_<mint>")
+  // beserta likuiditas terbesarnya. Nama yang sama bisa dipakai token tiruan,
+  // jadi hasilnya diurutkan menurut likuiditas dan pengguna memilih sendiri.
   const d = await fetchJSON(`${GT}/search/pools?query=${encodeURIComponent(q)}&network=solana`);
-  const seen = new Set();
-  const out = [];
+  const byAddr = new Map();
   for (const x of d?.data || []) {
     const id = x?.relationships?.base_token?.data?.id || '';
     if (!id.startsWith('solana_')) continue;
     const address = id.slice('solana_'.length);
-    if (seen.has(address)) continue;
-    seen.add(address);
-    out.push({ address, name: x.attributes?.name?.split(' / ')[0] || '', symbol: '' });
-    if (out.length >= 5) break;
+    const liq = parseFloat(x.attributes?.reserve_in_usd) || 0;
+    const name = x.attributes?.name?.split(' / ')[0] || '';
+    const prev = byAddr.get(address);
+    if (!prev) byAddr.set(address, { address, name, symbol: '', liqUsd: liq, poolCreated: x.attributes?.pool_created_at || null });
+    else if (liq > prev.liqUsd) prev.liqUsd = liq;
   }
-  return out;
+  const cands = [...byAddr.values()].slice(0, 10);
+  // Satu panggilan tambahan (tokens/multi) untuk tahu mana yang TERDAFTAR di
+  // CoinGecko. Likuiditas saja bisa dipalsukan (pool tiruan dengan cadangan
+  // besar pernah muncul di pencarian "bonk"), jadi daftar CoinGecko + volume
+  // 24 jam dipakai untuk mengurutkan.
+  try {
+    const m = await fetchJSON(`${GT}/networks/solana/tokens/multi/${cands.map((c) => c.address).join(',')}`);
+    for (const tk of m?.data || []) {
+      const at = tk.attributes || {};
+      const c = cands.find((x) => x.address === at.address);
+      if (!c) continue;
+      c.symbol = at.symbol || '';
+      c.name = at.name || c.name;
+      c.cgId = at.coingecko_coin_id || null;
+      c.vol24 = parseFloat(at.volume_usd?.h24) || 0;
+    }
+  } catch { /* tetap tampilkan kandidat tanpa info daftar */ }
+  const qq = q.trim().toLowerCase();
+  const exact = (h) => ((h.symbol || '').toLowerCase() === qq || (h.name || '').toLowerCase() === qq ? 0 : 1);
+  const listed = (h) => (h.cgId ? 0 : 1);
+  return cands.sort((a, b) => listed(a) - listed(b) || exact(a) - exact(b) || (b.vol24 || 0) - (a.vol24 || 0) || b.liqUsd - a.liqUsd).slice(0, 6);
 }
 async function getCoinPriceIdr(coinId) {
-  if (!coinId) return null;
+  // Satu panggilan CoinGecko untuk harga koin + kurs USDT/IDR sekaligus
+  // (hemat kuota keyless ~5 panggilan/menit).
+  const ids = coinId ? `tether,${coinId}` : 'tether';
   try {
-    const d = await fetchJSON(`${CG}/simple/price?ids=${encodeURIComponent(coinId)}&vs_currencies=idr,usd&include_24hr_change=true`);
-    return d?.[coinId] || null;
+    const d = await fetchJSON(`${CG}/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=idr,usd&include_24hr_change=true`);
+    setRateFromTether(d?.tether);
+    return coinId ? d?.[coinId] || null : null;
   } catch { return null; }
 }
 
@@ -272,57 +457,75 @@ function authState(v) {
   if (s === 'no') return 'revoked';
   return 'unknown';
 }
+// Teks dua bahasa: setiap alasan ditulis dalam Bahasa Indonesia (utama) dan
+// Inggris (untuk juri/pengguna internasional). Dievaluasi ulang saat ganti bahasa.
+const L = (id, en) => (LANG === 'en' ? en : id);
 function evaluateRisk(info, pool) {
   const reasons = [];
   const a = info || {};
   const p = pool || {};
-  const missing = [];
+  const missing = []; // kunci internal (ID) — ditampilkan lewat missingLabel()
 
   // Mint authority
   const mint = authState(a.mint_authority);
   if (mint === 'unknown') missing.push('mint authority');
-  else if (mint === 'active') reasons.push(rule('red', 'Mint authority masih aktif',
-    'Pemilik token masih bisa mencetak token baru kapan saja.',
-    'Kalau pemilik bisa mencetak token baru seenaknya, jumlah token bisa bertambah tiba-tiba dan harga tokenmu bisa anjlok. Token yang sudah “terkunci” (mint authority dicabut) tidak bisa dicetak lagi.'));
-  else reasons.push(rule('green', 'Mint authority sudah dicabut',
-    'Tidak ada lagi yang bisa mencetak token baru.',
-    'Jumlah token sudah tetap, jadi nilaimu tidak bisa diencerkan oleh pencetakan mendadak.'));
+  else if (mint === 'active') reasons.push(rule('red',
+    L('Mint authority masih aktif', 'Mint authority is still active'),
+    L('Pemilik token masih bisa mencetak token baru kapan saja.', 'The token owner can still mint new tokens at any time.'),
+    L('Kalau pemilik bisa mencetak token baru seenaknya, jumlah token bisa bertambah tiba-tiba dan harga tokenmu bisa anjlok. Token yang sudah “terkunci” (mint authority dicabut) tidak bisa dicetak lagi.',
+      'If the owner can print new tokens at will, supply can jump overnight and the value of your tokens can crash. A “locked” token (mint authority revoked) can never be printed again.')));
+  else reasons.push(rule('green',
+    L('Mint authority sudah dicabut', 'Mint authority revoked'),
+    L('Tidak ada lagi yang bisa mencetak token baru.', 'Nobody can mint new tokens anymore.'),
+    L('Jumlah token sudah tetap, jadi nilaimu tidak bisa diencerkan oleh pencetakan mendadak.', 'Supply is fixed, so your share cannot be diluted by surprise minting.')));
 
   // Freeze authority
   const freeze = authState(a.freeze_authority);
   if (freeze === 'unknown') missing.push('freeze authority');
-  else if (freeze === 'active') reasons.push(rule('red', 'Freeze authority masih aktif',
-    'Pemilik token bisa membekukan token di dompet siapa pun.',
-    'Tokenmu bisa dibekukan dan tidak bisa dijual. Ini fitur yang wajar untuk stablecoin besar, tapi berbahaya untuk koin baru.'));
-  else reasons.push(rule('green', 'Freeze authority sudah dicabut',
-    'Tidak ada yang bisa membekukan tokenmu.',
-    'Token di dompetmu sepenuhnya milikmu dan tidak bisa dikunci oleh pihak lain.'));
+  else if (freeze === 'active') reasons.push(rule('red',
+    L('Freeze authority masih aktif', 'Freeze authority is still active'),
+    L('Pemilik token bisa membekukan token di dompet siapa pun.', 'The token owner can freeze tokens in anyone’s wallet.'),
+    L('Tokenmu bisa dibekukan dan tidak bisa dijual. Ini wajar untuk stablecoin besar, tapi berbahaya untuk koin baru.',
+      'Your tokens could be frozen so you cannot sell them. Normal for big stablecoins, dangerous for new coins.')));
+  else reasons.push(rule('green',
+    L('Freeze authority sudah dicabut', 'Freeze authority revoked'),
+    L('Tidak ada yang bisa membekukan tokenmu.', 'Nobody can freeze your tokens.'),
+    L('Token di dompetmu sepenuhnya milikmu dan tidak bisa dikunci oleh pihak lain.', 'Tokens in your wallet are fully yours and cannot be locked by anyone else.')));
 
   // Honeypot
   const honey = authState(a.is_honeypot);
-  if (honey === 'active') reasons.push(rule('red', 'Terdeteksi honeypot',
-    'Token ini terdeteksi hanya bisa dibeli, tidak bisa dijual.',
-    'Honeypot adalah penipuan klasik: kamu bisa membeli, tapi saat mau menjual transaksinya selalu gagal. Uangmu terjebak.'));
-  else if (honey === 'revoked') reasons.push(rule('green', 'Bukan honeypot',
-    'Token ini bisa dibeli dan dijual seperti biasa.',
-    'Pemeriksaan transaksi menunjukkan token bisa dijual kembali — ciri dasar token yang bukan jebakan.'));
+  if (honey === 'active') reasons.push(rule('red',
+    L('Terdeteksi honeypot', 'Honeypot detected'),
+    L('Token ini terdeteksi hanya bisa dibeli, tidak bisa dijual.', 'This token was flagged as buy-only: it cannot be sold.'),
+    L('Honeypot adalah penipuan klasik: kamu bisa membeli, tapi saat mau menjual transaksinya selalu gagal. Uangmu terjebak.',
+      'A honeypot is a classic scam: you can buy, but every attempt to sell fails. Your money is trapped.')));
+  else if (honey === 'revoked') reasons.push(rule('green',
+    L('Bukan honeypot', 'Not a honeypot'),
+    L('Token ini bisa dibeli dan dijual seperti biasa.', 'This token can be bought and sold normally.'),
+    L('Pemeriksaan transaksi menunjukkan token bisa dijual kembali — ciri dasar token yang bukan jebakan.', 'Transaction checks show the token can be sold again — the basic sign it is not a trap.')));
   else missing.push('status honeypot');
 
   // Liquidity (Rp)
-  const liqUsd = p.reserve_in_usd;
+  const liqUsd = p.liq_total_usd ?? p.reserve_in_usd;
   if (liqUsd === null || liqUsd === undefined) missing.push('likuiditas');
   else {
-    const rate = usdIdrRate || 16000;
-    const liqIdr = liqUsd * rate;
-    if (liqIdr < RISK.LIQ_RED_IDR) reasons.push(rule('red', 'Likuiditas sangat kecil: ' + fmtIDR(liqIdr),
-      `Dana di pool hanya ${fmtIDR(liqIdr)} — di bawah batas aman ${fmtIDR(RISK.LIQ_RED_IDR)}.`,
-      'Likuiditas adalah “uang kas” di pool. Kalau kecil, harga gampang dimanipulasi dan satu penjualan besar bisa menjatuhkan harga puluhan persen.'));
-    else if (liqIdr < RISK.LIQ_YELLOW_IDR) reasons.push(rule('yellow', 'Likuiditas sedang: ' + fmtIDR(liqIdr),
-      `Dana di pool ${fmtIDR(liqIdr)}.`,
-      'Likuiditas sedang berarti harga masih bisa bergerak tajam saat ada yang jual dalam jumlah besar. Bandingkan dengan token besar yang likuiditasnya triliunan rupiah.'));
-    else reasons.push(rule('green', 'Likuiditas besar: ' + fmtIDR(liqIdr),
-      `Dana di pool ${fmtIDR(liqIdr)}.`,
-      'Likuiditas besar berarti banyak uang di pool, jadi harga lebih stabil dan kamu lebih mudah menjual tanpa harga jatuh.'));
+    const liqIdr = liqUsd * rateNow();
+    const L1 = fmtIDRShort(liqIdr);
+    if (liqIdr < RISK.LIQ_RED_IDR) reasons.push(rule('red',
+      L('Likuiditas sangat kecil: ', 'Very low liquidity: ') + L1,
+      L(`Total dana di pool aktif hanya ${L1} — di bawah batas aman ${fmtIDRShort(RISK.LIQ_RED_IDR)}.`, `Only ${L1} across active pools — below the ${fmtIDRShort(RISK.LIQ_RED_IDR)} safety line.`),
+      L('Likuiditas adalah “uang kas” di pool. Kalau kecil, harga gampang dimanipulasi dan satu penjualan besar bisa menjatuhkan harga puluhan persen.',
+        'Liquidity is the “cash” in the pool. When it is small, the price is easy to manipulate and one big sell can drop it by tens of percent.')));
+    else if (liqIdr < RISK.LIQ_YELLOW_IDR) reasons.push(rule('yellow',
+      L('Likuiditas sedang: ', 'Medium liquidity: ') + L1,
+      L(`Total dana di pool aktif ${L1}.`, `${L1} across active pools.`),
+      L('Likuiditas sedang berarti harga masih bisa bergerak tajam saat ada yang jual dalam jumlah besar. Bandingkan dengan token besar yang likuiditasnya triliunan rupiah.',
+        'Medium liquidity means the price can still swing hard when someone sells a lot. Compare with big tokens holding trillions of rupiah.')));
+    else reasons.push(rule('green',
+      L('Likuiditas besar: ', 'Deep liquidity: ') + L1,
+      L(`Total dana di pool aktif ${L1}.`, `${L1} across active pools.`),
+      L('Likuiditas besar berarti banyak uang di pool, jadi harga lebih stabil dan kamu lebih mudah menjual tanpa harga jatuh.',
+        'Deep liquidity means lots of money in the pool, so the price is steadier and you can sell without crashing it.')));
   }
 
   // Pool age
@@ -330,69 +533,126 @@ function evaluateRisk(info, pool) {
   if (!created) missing.push('umur pool');
   else {
     const ageMs = Date.now() - created;
-    if (ageMs < RISK.AGE_RED_H * 3600000) reasons.push(rule('red', 'Pool baru sekali: ' + ageText(ageMs),
-      'Pool dibuat kurang dari 24 jam lalu.',
-      'Koin baru yang viral sering dibuat khusus untuk “rug pull”: harganya dipompa, lalu pembuatnya menarik likuiditas dan kabur. Pool yang berumur lebih lama sudah melewati ujian waktu.'));
-    else if (ageMs < RISK.AGE_YELLOW_D * 86400000) reasons.push(rule('yellow', 'Pool masih muda: ' + ageText(ageMs),
-      'Pool dibuat kurang dari 7 hari lalu.',
-      'Pool muda belum teruji. Banyak rug pull terjadi di minggu pertama, jadi berhati-hatilah dengan koin yang baru berumur beberapa hari.'));
-    else reasons.push(rule('green', 'Pool sudah berumur: ' + ageText(ageMs),
-      'Pool sudah berjalan cukup lama.',
-      'Pool yang bertahan lama cenderung lebih bisa dipercaya — pembuatnya tidak langsung kabur setelah peluncuran.'));
+    if (ageMs < RISK.AGE_RED_H * 3600000) reasons.push(rule('red',
+      L('Pool baru sekali: ', 'Brand-new pool: ') + ageText(ageMs),
+      L('Pool dibuat kurang dari 24 jam lalu.', 'The pool was created less than 24 hours ago.'),
+      L('Koin baru yang viral sering dibuat khusus untuk “rug pull”: harganya dipompa, lalu pembuatnya menarik likuiditas dan kabur. Pool yang berumur lebih lama sudah melewati ujian waktu.',
+        'Viral new coins are often made for a “rug pull”: the price is pumped, then the creator pulls the liquidity and disappears. Older pools have survived the test of time.')));
+    else if (ageMs < RISK.AGE_YELLOW_D * 86400000) reasons.push(rule('yellow',
+      L('Pool masih muda: ', 'Young pool: ') + ageText(ageMs),
+      L('Pool dibuat kurang dari 7 hari lalu.', 'The pool was created less than 7 days ago.'),
+      L('Pool muda belum teruji. Banyak rug pull terjadi di minggu pertama, jadi berhati-hatilah dengan koin yang baru berumur beberapa hari.',
+        'Young pools are untested. Many rug pulls happen in the first week, so be careful with coins only a few days old.')));
+    else reasons.push(rule('green',
+      L('Pool sudah berumur: ', 'Established pool: ') + ageText(ageMs),
+      L('Pool sudah berjalan cukup lama.', 'The pool has been running for a while.'),
+      L('Pool yang bertahan lama cenderung lebih bisa dipercaya — pembuatnya tidak langsung kabur setelah peluncuran.', 'Long-lived pools tend to be more trustworthy — the creator did not run right after launch.')));
   }
 
   // Top-10 holders
   const top10 = a.holders?.distribution_percentage?.top_10;
   if (top10 === null || top10 === undefined) missing.push('distribusi holder');
-  else if (top10 > RISK.TOP10_RED) reasons.push(rule('red', `Top 10 holder menguasai ${fmtNum(top10)}%`,
-    `${fmtNum(top10)}% dari semua token dipegang hanya 10 dompet.`,
-    'Kalau segelintir dompet memegang hampir semua token, mereka bisa menjual bersamaan dan harga langsung ambruk. Semakin tersebar, semakin aman.'));
-  else if (top10 > RISK.TOP10_YELLOW) reasons.push(rule('yellow', `Top 10 holder menguasai ${fmtNum(top10)}%`,
-    `${fmtNum(top10)}% dari semua token dipegang hanya 10 dompet.`,
-    'Kepemilikan yang terkonsentrasi berarti harga sensitif terhadap keputusan segelintir orang. Perhatikan apakah mereka mulai menjual.'));
-  else reasons.push(rule('green', `Kepemilikan tersebar: top 10 hanya ${fmtNum(top10)}%`,
-    `Top 10 holder memegang ${fmtNum(top10)}% dari semua token.`,
-    'Token tersebar di banyak holder, jadi tidak ada segelintir dompet yang bisa menjatuhkan harga sendirian.'));
+  else {
+    const pc = fmtNum(top10) + '%';
+    if (top10 > RISK.TOP10_RED) reasons.push(rule('red',
+      L(`Top 10 holder menguasai ${pc}`, `Top 10 holders own ${pc}`),
+      L(`${pc} dari semua token dipegang hanya 10 dompet.`, `${pc} of all tokens sit in just 10 wallets.`),
+      L('Kalau segelintir dompet memegang hampir semua token, mereka bisa menjual bersamaan dan harga langsung ambruk. Semakin tersebar, semakin aman.',
+        'If a handful of wallets hold almost everything, they can sell together and the price collapses. The more spread out, the safer.')));
+    else if (top10 > RISK.TOP10_YELLOW) reasons.push(rule('yellow',
+      L(`Top 10 holder menguasai ${pc}`, `Top 10 holders own ${pc}`),
+      L(`${pc} dari semua token dipegang hanya 10 dompet.`, `${pc} of all tokens sit in just 10 wallets.`),
+      L('Kepemilikan yang terkonsentrasi berarti harga sensitif terhadap keputusan segelintir orang. Perhatikan apakah mereka mulai menjual.',
+        'Concentrated ownership means the price depends on a few people’s decisions. Watch whether they start selling.')));
+    else reasons.push(rule('green',
+      L(`Kepemilikan tersebar: top 10 hanya ${pc}`, `Spread ownership: top 10 hold only ${pc}`),
+      L(`Top 10 holder memegang ${pc} dari semua token.`, `The top 10 holders own ${pc} of all tokens.`),
+      L('Token tersebar di banyak holder, jadi tidak ada segelintir dompet yang bisa menjatuhkan harga sendirian.', 'Tokens are spread across many holders, so no small group can crash the price alone.')));
+  }
 
   // Developer holding
   const dev = a.developer_holding_percentage;
   if (dev !== null && dev !== undefined) {
-    if (dev > RISK.DEV_RED) reasons.push(rule('red', `Developer memegang ${fmtNum(dev)}%`,
-      `Pembuat token masih memegang ${fmtNum(dev)}% dari suplai.`,
-      'Developer yang memegang banyak token bisa menjualnya kapan saja (“dump”) dan menjatuhkan harga. Idealnya developer memegang sedikit.'));
-    else if (dev > RISK.DEV_YELLOW) reasons.push(rule('yellow', `Developer memegang ${fmtNum(dev)}%`,
-      `Pembuat token masih memegang ${fmtNum(dev)}% dari suplai.`,
-      'Developer yang memegang cukup banyak token bisa memengaruhi harga kalau mereka menjual. Awasi pergerakan dompet developer.'));
+    const pc = fmtNum(dev) + '%';
+    if (dev > RISK.DEV_RED) reasons.push(rule('red',
+      L(`Developer memegang ${pc}`, `Developer holds ${pc}`),
+      L(`Pembuat token masih memegang ${pc} dari suplai.`, `The creator still holds ${pc} of supply.`),
+      L('Developer yang memegang banyak token bisa menjualnya kapan saja (“dump”) dan menjatuhkan harga. Idealnya developer memegang sedikit.',
+        'A developer holding a lot can sell (“dump”) at any time and crash the price. Ideally the developer holds little.')));
+    else if (dev > RISK.DEV_YELLOW) reasons.push(rule('yellow',
+      L(`Developer memegang ${pc}`, `Developer holds ${pc}`),
+      L(`Pembuat token masih memegang ${pc} dari suplai.`, `The creator still holds ${pc} of supply.`),
+      L('Developer yang memegang cukup banyak token bisa memengaruhi harga kalau mereka menjual. Awasi pergerakan dompet developer.',
+        'A developer with a sizeable bag can move the price by selling. Keep an eye on the developer wallet.')));
   }
 
   // Sell pressure h24
   const tx = p.transactions?.h24;
   if (tx && tx.buys !== undefined && tx.sells !== undefined && tx.buys > 0) {
     const ratio = tx.sells / tx.buys;
-    if (ratio > RISK.SELL_RED) reasons.push(rule('red', `Banyak yang jual: ${fmtNum(tx.sells)} jual vs ${fmtNum(tx.buys)} beli (24 jam)`,
-      `Rasio jual/beli ${fmtNum(ratio)}× dalam 24 jam terakhir.`,
-      'Kalau yang menjual jauh lebih banyak dari yang membeli, artinya pemegang lama sedang keluar. Harga cenderung terus turun selama tren ini.'));
-    else if (ratio > RISK.SELL_YELLOW) reasons.push(rule('yellow', `Sedikit lebih banyak yang jual: ${fmtNum(tx.sells)} jual vs ${fmtNum(tx.buys)} beli (24 jam)`,
-      `Rasio jual/beli ${fmtNum(ratio)}× dalam 24 jam terakhir.`,
-      'Tekanan jual lebih besar dari tekanan beli. Belum darurat, tapi pantau — kalau rasio naik, itu tanda pemegang mulai keluar.'));
+    const counts = L(`${fmtNum(tx.sells)} jual vs ${fmtNum(tx.buys)} beli (24 jam)`, `${fmtNum(tx.sells)} sells vs ${fmtNum(tx.buys)} buys (24h)`);
+    if (ratio > RISK.SELL_RED) reasons.push(rule('red',
+      L('Banyak yang jual: ', 'Heavy selling: ') + counts,
+      L(`Rasio jual/beli ${fmtNum(ratio)}× dalam 24 jam terakhir.`, `Sell/buy ratio ${fmtNum(ratio)}× over the last 24 hours.`),
+      L('Kalau yang menjual jauh lebih banyak dari yang membeli, artinya pemegang lama sedang keluar. Harga cenderung terus turun selama tren ini.',
+        'When sellers far outnumber buyers, existing holders are heading for the exit. The price tends to keep falling while this lasts.')));
+    else if (ratio > RISK.SELL_YELLOW) reasons.push(rule('yellow',
+      L('Sedikit lebih banyak yang jual: ', 'Slightly more selling: ') + counts,
+      L(`Rasio jual/beli ${fmtNum(ratio)}× dalam 24 jam terakhir.`, `Sell/buy ratio ${fmtNum(ratio)}× over the last 24 hours.`),
+      L('Tekanan jual lebih besar dari tekanan beli. Belum darurat, tapi pantau — kalau rasio naik, itu tanda pemegang mulai keluar.',
+        'Selling outweighs buying. Not an emergency, but watch it — a rising ratio means holders are starting to leave.')));
   }
 
   // GT score
   const gt = a.gt_score;
   if (gt !== null && gt !== undefined) {
-    if (gt < RISK.GT_RED) reasons.push(rule('red', `Skor GeckoTerminal rendah: ${fmtNum(gt)}/100`,
-      'Skor gabungan (pool, transaksi, info, holder) di bawah 30.',
-      'Skor ini merangkum kesehatan pool secara keseluruhan. Skor rendah berarti banyak aspek token ini yang bermasalah sekaligus.'));
-    else if (gt < RISK.GT_YELLOW) reasons.push(rule('yellow', `Skor GeckoTerminal sedang: ${fmtNum(gt)}/100`,
-      'Skor gabungan (pool, transaksi, info, holder) di bawah 60.',
-      'Skor menengah berarti token ini biasa-biasa saja — ada yang bagus, ada yang perlu diwaspadai. Baca alasan lainnya.'));
+    if (gt < RISK.GT_RED) reasons.push(rule('red',
+      L(`Skor kesehatan GeckoTerminal rendah: ${fmtNum(gt)}/100`, `Low GeckoTerminal health score: ${fmtNum(gt)}/100`),
+      L('Skor gabungan (pool, transaksi, info, holder) di bawah 30.', 'Combined score (pool, transactions, info, holders) below 30.'),
+      L('Skor ini merangkum kesehatan pool secara keseluruhan. Skor rendah berarti banyak aspek token ini yang bermasalah sekaligus.',
+        'This score sums up overall pool health. A low score means many aspects of the token look bad at once.')));
+    else if (gt < RISK.GT_YELLOW) reasons.push(rule('yellow',
+      L(`Skor kesehatan GeckoTerminal sedang: ${fmtNum(gt)}/100`, `Medium GeckoTerminal health score: ${fmtNum(gt)}/100`),
+      L('Skor gabungan (pool, transaksi, info, holder) di bawah 60.', 'Combined score (pool, transactions, info, holders) below 60.'),
+      L('Skor menengah berarti token ini biasa-biasa saja — ada yang bagus, ada yang perlu diwaspadai. Baca alasan lainnya.',
+        'A middling score means a mixed picture — some good, some worth watching. Read the other reasons.')));
+  }
+
+  // Terdaftar di CoinGecko? (kurasi manusia; token tiruan jarang lolos)
+  if (info && Object.keys(a).length) {
+    if (a.coingecko_coin_id) reasons.push(rule('green',
+      L('Terdaftar di CoinGecko', 'Listed on CoinGecko'),
+      L('Token ini punya halaman resmi di CoinGecko.', 'This token has an official CoinGecko page.'),
+      L('CoinGecko memeriksa token sebelum mendaftarkannya. Token tiruan dengan nama sama biasanya tidak terdaftar — jadi ini membantu memastikan kamu mengecek token yang benar.',
+        'CoinGecko reviews tokens before listing them. Copycats using the same name are usually not listed — so this helps confirm you are checking the right token.')));
+    else reasons.push(rule('yellow',
+      L('Belum terdaftar di CoinGecko', 'Not listed on CoinGecko'),
+      L('Token ini belum punya halaman di CoinGecko.', 'This token has no CoinGecko page yet.'),
+      L('Banyak token baru dan token tiruan belum terdaftar. Bukan berarti pasti penipuan, tapi pastikan alamatnya benar-benar dari sumber resmi proyeknya.',
+        'Many new tokens and copycats are not listed. It does not prove a scam, but make sure the address really comes from the project’s official source.')));
+  }
+
+  // Hijau hanya boleh muncul bila data keamanan dasarnya ada. Kalau dua dari
+  // mint/freeze/sebaran holder kosong, verdict paling bagus Kuning.
+  const coreMissing = ['mint authority', 'freeze authority', 'distribusi holder'].filter((m) => missing.includes(m)).length;
+  if (coreMissing >= 2 && !reasons.some((r) => r.level !== 'green')) {
+    reasons.push(rule('yellow',
+      L('Data keamanan belum lengkap', 'Safety data incomplete'),
+      L('Status mint/freeze authority atau sebaran holder token ini belum tersedia di data onchain.', 'Mint/freeze authority status or holder spread is not available in the onchain data yet.'),
+      L('Tanpa data ini CekDulu tidak bisa memastikan token aman dari pencetakan mendadak atau penguasaan oleh segelintir dompet. Jadi verdict dibatasi Kuning — bukan karena ada bahaya, tapi karena belum bisa diperiksa.',
+        'Without this data CekDulu cannot rule out surprise minting or control by a few wallets. So the verdict is capped at Yellow — not because danger was found, but because it could not be checked.')));
   }
 
   let verdict = 'green';
   if (reasons.some((r) => r.level === 'red')) verdict = 'red';
   else if (reasons.some((r) => r.level === 'yellow')) verdict = 'yellow';
-  return { verdict, reasons: reasons.slice(0, 6), missing, gtScore: gt ?? null };
+  // Tampilkan yang paling berbahaya dulu, supaya alasan merah tidak terpotong.
+  const order = { red: 0, yellow: 1, green: 2 };
+  const sorted = reasons.map((r, i) => ({ r, i })).sort((x, y) => order[x.r.level] - order[y.r.level] || x.i - y.i).map((x) => x.r);
+  return { verdict, reasons: sorted.slice(0, 6), missing, gtScore: gt ?? null };
 }
+const MISSING_EN = { 'mint authority': 'mint authority', 'freeze authority': 'freeze authority', 'status honeypot': 'honeypot status', 'likuiditas': 'liquidity', 'umur pool': 'pool age', 'distribusi holder': 'holder distribution' };
+const missingLabel = (m) => (LANG === 'en' ? MISSING_EN[m] || m : m);
 
 /* ---------- render: verdict ---------- */
 let current = null; // {address, name, symbol, info, pool, verdict, priceUsd, priceIdr, change24h}
@@ -411,12 +671,12 @@ function renderResult(data, opts) {
   $('#tokenExtra').textContent =
     (holders ? `${fmtCompact(holders)} ${t('holders')} · ` : '') +
     (pool?.pool_created_at ? `${t('poolAge')}: ${ageText(Date.now() - Date.parse(pool.pool_created_at))} · ` : '') +
-    (pool?.reserve_in_usd != null ? `${t('liquidity')}: ${fmtIDR((pool.reserve_in_usd || 0) * (usdIdrRate || 16000))}` : t('noData'));
+    (pool?.reserve_in_usd != null ? `${t('liquidity')}: ${fmtIDRShort((pool.liq_total_usd ?? pool.reserve_in_usd ?? 0) * rateNow())}` : t('noData'));
   $('#verdictWord').textContent = t('verdict' + verdict.verdict[0].toUpperCase() + verdict.verdict.slice(1));
-  $('#verdictScore').textContent = verdict.gtScore != null ? `GT Score ${fmtNum(verdict.gtScore)}/100` : '';
+  $('#verdictScore').textContent = verdict.gtScore != null ? `${t('healthScore')} ${Math.round(verdict.gtScore)}/100` : '';
   $('#verdictSummary').textContent =
-    (missing.length ? t('summaryNoData') + ' ' : '') +
-    (verdict.verdict === 'green' ? t('summaryGreen') : verdict.verdict === 'yellow' ? t('summaryYellow') : t('summaryRed'));
+    (verdict.verdict === 'green' ? t('summaryGreen') : verdict.verdict === 'yellow' ? t('summaryYellow') : t('summaryRed')) +
+    (missing.length ? ' ' + t('summaryNoData') : '');
 
   const ul = $('#reasonsList');
   ul.innerHTML = '';
@@ -430,10 +690,11 @@ function renderResult(data, opts) {
   if (missing.length) {
     const li = document.createElement('li');
     li.innerHTML = `<div class="reason-top"><span class="dot grey"></span><strong>${esc(t('noData'))}</strong></div>
-      <p class="reason-detail">${esc(missing.join(', '))} — ${esc(t('noData'))}.</p>`;
+      <p class="reason-detail">${esc(missing.map(missingLabel).join(', '))} — ${esc(t('noData'))}. ${esc(t('noDataNote'))}</p>`;
     ul.appendChild(li);
   }
   $('#result').hidden = false;
+  $('#howto').hidden = true; // penjelasan awal tidak perlu lagi setelah ada hasil
 
   // Jupiter deep link only for green verdicts
   const jup = $('#jupiterLink');
@@ -453,10 +714,10 @@ function renderPrice(data) {
   $('#priceUsd').textContent = priceUsd != null ? fmtUsd(priceUsd) : '';
   const ch = $('#priceChange');
   if (change24h != null) {
-    ch.textContent = `${change24h >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(change24h))}% (24j)`;
+    ch.textContent = `${change24h >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(change24h))}% (${LANG === 'en' ? '24h' : '24 jam'})`;
     ch.className = 'price-change ' + (change24h >= 0 ? 'up' : 'down');
   } else ch.textContent = '';
-  $('#priceMeta').textContent = `${t('lastChecked')}: ${new Date().toLocaleTimeString('id-ID')}`;
+  $('#priceMeta').textContent = `${t('lastChecked')}: ${new Date().toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'id-ID')}` + (rateApprox ? ` · ${t('rateApprox')}` : '');
   drawChart(data.ohlcv || []);
 }
 
@@ -465,7 +726,8 @@ function drawChart(ohlcv) {
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
   const note = $('#chartNote');
-  if (!ohlcv || ohlcv.length < 2) { note.textContent = t('chartNoData'); return; }
+  if (!ohlcv || ohlcv.length < 2) { cv.hidden = true; note.textContent = t('chartNoData'); return; }
+  cv.hidden = false;
   note.textContent = t('chartNote');
   const closes = ohlcv.map((r) => r[4]);
   const min = Math.min(...closes), max = Math.max(...closes);
@@ -497,38 +759,88 @@ function renderCalc() {
 }
 
 /* ---------- main check flow ---------- */
+let busy = false;
+function setBusy(on, msg) {
+  busy = on;
+  const btn = $('#checkForm button[type=submit]');
+  btn.disabled = on;
+  btn.classList.toggle('loading', on);
+  document.querySelectorAll('.chip').forEach((c) => { c.disabled = on; });
+  const st = $('#statusLine');
+  st.classList.remove('err');
+  if (msg !== undefined) st.textContent = msg;
+}
+function showError(msg, retryQuery) {
+  const st = $('#statusLine');
+  st.classList.add('err');
+  st.innerHTML = esc(msg);
+  if (retryQuery) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mini-btn retry-btn'; b.textContent = t('retry');
+    b.onclick = () => checkToken(retryQuery);
+    st.append(' ', b);
+  }
+}
+function showPicker(hits) {
+  const box = $('#pickBox');
+  const ul = $('#pickList');
+  ul.innerHTML = '';
+  for (const h of hits) {
+    const li = document.createElement('li');
+    const liq = h.liqUsd ? fmtIDRShort(h.liqUsd * rateNow()) : t('noData');
+    const badge = h.cgId === undefined ? '' : h.cgId
+      ? `<span class="cg-badge yes">✓ ${esc(t('cgListed'))}</span>`
+      : `<span class="cg-badge no">${esc(t('cgNotListed'))}</span>`;
+    li.innerHTML = `<button type="button" class="pick-btn"><strong>${esc(h.symbol || h.name || h.address.slice(0, 8))}</strong>
+      ${h.symbol && h.name && h.name !== h.symbol ? `<span class="pick-liq">${esc(h.name)}</span>` : ''}
+      ${badge}
+      <span class="pick-liq">${esc(t('liquidity'))}: ${esc(liq)}</span>
+      <code>${esc(h.address.slice(0, 6))}…${esc(h.address.slice(-6))}</code></button>`;
+    li.querySelector('button').onclick = () => { box.hidden = true; $('#tokenInput').value = h.address; checkToken(h.address); };
+    ul.appendChild(li);
+  }
+  box.hidden = false;
+}
+
 async function checkToken(query) {
-  const status = $('#statusLine');
-  let address = query.trim();
+  if (busy) return;
+  $('#pickBox').hidden = true;
+  let address = (query || '').trim();
+  if (!address) { showError(t('errEmpty')); return; }
+  const typo = addressProblem(address);
+  if (typo) { showError(addressProblemText(typo)); return; }
   let meta = null;
   try {
     if (!isAddress(address)) {
-      status.textContent = t('searching');
+      setBusy(true, t('searching'));
       const hits = await searchToken(address);
-      if (!hits.length) { status.textContent = t('errNotFound'); return; }
+      if (!hits.length) { setBusy(false); showError(t('errNotFoundName').replace('{q}', address)); return; }
+      // Nama sama bisa dipakai token tiruan: kalau ada lebih dari satu token,
+      // biarkan pengguna memilih (diurutkan dari likuiditas terbesar).
+      if (hits.length > 1) { setBusy(false, t('pickPrompt')); showPicker(hits); return; }
       address = hits[0].address;
       meta = hits[0];
     }
-    status.textContent = t('checking');
-    await getUsdIdrRate();
+    setBusy(true, t('checking'));
     const [info, pools] = await Promise.all([getTokenInfo(address), getTokenPools(address)]);
-    if (!info && !pools.length) { status.textContent = t('errNotFound'); return; }
+    if (!info && !pools.length) { setBusy(false); showError(t('errNotFound')); return; }
     const pool = pools[0] || null;
-    const verdict = evaluateRisk(info || {}, pool || {});
-    // Price: prefer CoinGecko coin id (IDR + 24h change), fallback to pool USD price
+    // Satu panggilan CoinGecko: harga IDR + perubahan 24 jam + kurs USDT/IDR.
     let priceIdr = null, priceUsd = null, change24h = null;
     const cg = await getCoinPriceIdr(info?.coingecko_coin_id);
+    if (!usdIdrRate) await getUsdIdrRate();
     if (cg?.idr) { priceIdr = cg.idr; priceUsd = cg.usd ?? null; change24h = cg.usd_24h_change ?? null; }
     if (priceIdr == null && pool?.base_token_price_usd != null) {
       priceUsd = parseFloat(pool.base_token_price_usd);
-      priceIdr = priceUsd * (usdIdrRate || 16000);
+      priceIdr = priceUsd * rateNow();
     }
     if (priceIdr == null && pool?.token_price_usd != null) {
       priceUsd = parseFloat(pool.token_price_usd);
-      priceIdr = priceUsd * (usdIdrRate || 16000);
+      priceIdr = priceUsd * rateNow();
     }
+    const verdict = evaluateRisk(info || {}, pool || {});
     const ohlcv = pool ? await getOhlcv(pool.address) : [];
-    status.textContent = '';
+    setBusy(false, '');
     renderResult({
       address, name: info?.name || meta?.name, symbol: info?.symbol || meta?.symbol,
       info: info || {}, pool, verdict, priceIdr, priceUsd, change24h, ohlcv,
@@ -536,7 +848,8 @@ async function checkToken(query) {
     history.replaceState(null, '', `?t=${address}`);
   } catch (e) {
     console.error(e);
-    status.textContent = e.code === 429 ? t('errRate') : t('errNetwork');
+    setBusy(false);
+    showError(e.code === 429 ? t('errRate') : t('errNetwork'), query);
   }
 }
 
@@ -561,19 +874,22 @@ async function refreshWatchlist() {
 }
 async function checkWatchItem(item, li) {
   try {
-    await getUsdIdrRate();
     const [info, pools] = await Promise.all([getTokenInfo(item.address), getTokenPools(item.address)]);
     const pool = pools[0] || null;
     const verdict = evaluateRisk(info || {}, pool || {});
-    const liq = pool?.reserve_in_usd ?? null;
-    const mint = info?.mint_authority ?? null;
+    const liq = pool?.liq_total_usd ?? pool?.reserve_in_usd ?? null;
+    // Simpan status authority yang sudah dinormalisasi ('active'/'revoked'/
+    // 'unknown'); string mentah 'no' dari API bernilai truthy di JavaScript.
+    const mint = authState(info?.mint_authority);
     const changes = [];
     if (item.snapshot) {
-      if (item.snapshot.mint !== mint) changes.push(mint ? 'mint authority AKTIF lagi' : 'mint authority dicabut');
+      const before = item.snapshot.mint == null ? 'unknown' : authState(item.snapshot.mint);
+      if (before !== 'unknown' && mint !== 'unknown' && before !== mint) changes.push(mint === 'active' ? t('chgMintOn') : t('chgMintOff'));
       if (item.snapshot.liq != null && liq != null) {
         const drop = (item.snapshot.liq - liq) / item.snapshot.liq;
-        if (drop > 0.3) changes.push(`likuiditas turun ${Math.round(drop * 100)}%`);
+        if (drop > 0.3) changes.push(t('chgLiq').replace('{n}', Math.round(drop * 100)));
       }
+      if (item.snapshot.verdict && item.snapshot.verdict !== verdict.verdict) changes.push(t('chgVerdict').replace('{a}', t('verdict' + cap(item.snapshot.verdict))).replace('{b}', t('verdict' + cap(verdict.verdict))));
     }
     const pill = li.querySelector('.pill');
     pill.className = 'pill ' + verdict.verdict;
@@ -584,12 +900,12 @@ async function checkWatchItem(item, li) {
     const wl = getWL();
     const ix = wl.findIndex((w) => w.address === item.address);
     if (ix >= 0) {
-      wl[ix] = { ...wl[ix], symbol: info?.symbol || wl[ix].symbol, snapshot: { mint, liq }, checkedAt: Date.now() };
+      wl[ix] = { ...wl[ix], symbol: info?.symbol || wl[ix].symbol, snapshot: { mint, liq, verdict: verdict.verdict }, checkedAt: Date.now() };
       setWL(wl);
     }
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'icon-btn'; btn.textContent = '✕';
-    btn.title = t('removedWatch');
+    btn.title = t('removeWatch'); btn.setAttribute('aria-label', t('removeWatch'));
     btn.onclick = () => { setWL(getWL().filter((w) => w.address !== item.address)); refreshWatchlist(); };
     li.appendChild(btn);
     const open = document.createElement('button');
@@ -603,52 +919,88 @@ async function checkWatchItem(item, li) {
 }
 
 /* ---------- wallet scan (read-only, paste address; no connection, no signing) ---------- */
-const RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana.publicnode.com'];
+const RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
+const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']; // SPL + Token-2022
 async function rpcCall(url, method, params) {
-  const res = await fetch(url, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
-  if (!res.ok) throw new Error('rpc ' + res.status);
-  const j = await res.json();
-  if (j.error) throw new Error(j.error.message || 'rpc error');
-  return j.result;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: ctl.signal,
+    });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || j?.error) { const e = new Error(j?.error?.message || 'rpc ' + res.status); e.code = res.status; throw e; }
+    return j.result;
+  } finally { clearTimeout(timer); }
 }
-async function scanWallet(addr) {
-  const status = $('#walletStatus');
-  const ul = $('#walletList');
-  ul.innerHTML = '';
-  status.textContent = t('walletChecking');
-  let accounts = null;
+async function readTokenAccounts(addr) {
   let lastErr = null;
   for (const rpc of RPCS) {
     try {
-      accounts = await rpcCall(rpc, 'getTokenAccountsByOwner', [addr, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }, { encoding: 'jsonParsed' }]);
-      break;
+      const all = [];
+      for (const prog of TOKEN_PROGRAMS) {
+        const r = await rpcCall(rpc, 'getTokenAccountsByOwner', [addr, { programId: prog }, { encoding: 'jsonParsed' }]);
+        all.push(...(r?.value || []));
+      }
+      return all;
     } catch (e) { lastErr = e; }
   }
-  if (!accounts) { status.textContent = t('walletErr'); console.error(lastErr); return; }
-  const mints = [...new Set((accounts.value || []).map((a) => a?.account?.data?.parsed?.info?.mint).filter(Boolean))];
-  if (!mints.length) { status.textContent = t('walletEmpty'); return; }
-  status.textContent = `${mints.length} token SPL ditemukan. Mengecek satu per satu…`;
-  let reds = 0;
-  for (const mint of mints.slice(0, 12)) {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="w-name">${esc(mint.slice(0, 8))}…</span><span class="pill grey">…</span><span class="w-note">${esc(mint)}</span>`;
-    ul.appendChild(li);
-    try {
-      const [info, pools] = await Promise.all([getTokenInfo(mint), getTokenPools(mint)]);
-      const verdict = evaluateRisk(info || {}, pools[0] || {});
-      if (verdict.verdict === 'red') reds++;
-      const pill = li.querySelector('.pill');
-      pill.className = 'pill ' + verdict.verdict;
-      pill.textContent = t('verdict' + verdict.verdict[0].toUpperCase() + verdict.verdict.slice(1));
-      li.querySelector('.w-name').textContent = (info?.symbol || info?.name || mint.slice(0, 8)) + (info?.symbol ? ` (${info.symbol})` : '');
-    } catch { li.querySelector('.pill').textContent = t('noData'); }
+  throw lastErr || new Error('rpc');
+}
+let walletBusy = false;
+async function scanWallet(addr) {
+  const status = $('#walletStatus');
+  const ul = $('#walletList');
+  if (walletBusy) return;
+  ul.innerHTML = '';
+  status.classList.remove('err');
+  if (!addr) { status.classList.add('err'); status.textContent = t('walletNeed'); return; }
+  const typo = addressProblem(addr);
+  if (typo || !isAddress(addr)) { status.classList.add('err'); status.textContent = typo ? addressProblemText(typo) : t('walletBadAddr'); return; }
+  walletBusy = true;
+  const btn = $('#walletForm button[type=submit]');
+  btn.disabled = true; btn.classList.add('loading');
+  status.textContent = t('walletChecking');
+  try {
+    let accounts;
+    try { accounts = await readTokenAccounts(addr); }
+    catch (e) { console.error(e); status.classList.add('err'); status.textContent = t('walletErr'); return; }
+    // Hanya token yang saldonya > 0 (akun kosong sisa transaksi lama diabaikan).
+    const held = accounts.filter((a) => parseFloat(a?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString || '0') > 0);
+    const mints = [...new Set(held.map((a) => a?.account?.data?.parsed?.info?.mint).filter(Boolean))];
+    if (!mints.length) { status.textContent = t('walletEmpty'); return; }
+    const shown = mints.slice(0, 12);
+    status.textContent = t('walletFound').replace('{n}', mints.length) + (mints.length > shown.length ? ' ' + t('walletFirst').replace('{n}', shown.length) : '');
+    let reds = 0, checked = 0;
+    for (const mint of shown) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="w-name">${esc(mint.slice(0, 8))}…</span><span class="pill grey">…</span><span class="w-note">${esc(mint)}</span>`;
+      ul.appendChild(li);
+      try {
+        const [info, pools] = await Promise.all([getTokenInfo(mint), getTokenPools(mint)]);
+        const pill = li.querySelector('.pill');
+        if (!info && !pools.length) { pill.textContent = t('noData'); continue; }
+        const verdict = evaluateRisk(info || {}, pools[0] || {});
+        checked++;
+        if (verdict.verdict === 'red') reds++;
+        pill.className = 'pill ' + verdict.verdict;
+        pill.textContent = t('verdict' + cap(verdict.verdict));
+        li.querySelector('.w-name').textContent = info?.symbol ? `${info.symbol}${info.name && info.name !== info.symbol ? ' — ' + info.name : ''}` : (info?.name || mint.slice(0, 8) + '…');
+        const top = verdict.reasons.find((r) => r.level === verdict.verdict) || verdict.reasons[0];
+        if (top) li.querySelector('.w-note').innerHTML = `${esc(top.title)}<br><code>${esc(mint)}</code>`;
+        const open = document.createElement('button');
+        open.type = 'button'; open.className = 'icon-btn'; open.textContent = t('detail');
+        open.onclick = () => { $('#tokenInput').value = mint; checkToken(mint); };
+        li.appendChild(open);
+      } catch (e) { li.querySelector('.pill').textContent = e.code === 429 ? t('rateShort') : t('noData'); }
+    }
+    status.textContent = reds > 0
+      ? t('walletReds').replace('{r}', reds).replace('{n}', checked)
+      : t('walletNoReds').replace('{n}', checked);
+  } finally {
+    walletBusy = false; btn.disabled = false; btn.classList.remove('loading');
   }
-  status.textContent = reds > 0
-    ? (LANG === 'id' ? `${reds} token di dompet ini berisiko MERAH.` : `${reds} token(s) in this wallet are RED risk.`)
-    : (LANG === 'id' ? 'Tidak ada token merah di dompet ini (dari yang berhasil dicek).' : 'No red-risk tokens in this wallet (among those checked).');
 }
 
 /* ---------- glossary ---------- */
@@ -698,7 +1050,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderGlossary();
-  if (current) renderResult(current, { scroll: false });
+  if (current) { current.verdict = evaluateRisk(current.info, current.pool || {}); renderResult(current, { scroll: false }); }
   refreshWatchlist();
 }
 
@@ -719,7 +1071,7 @@ $('#watchAdd').addEventListener('click', () => {
   if (!current) return;
   const wl = getWL();
   if (wl.some((w) => w.address === current.address)) { $('#statusLine').textContent = t('alreadyWatch'); return; }
-  wl.push({ address: current.address, symbol: current.symbol, snapshot: { mint: current.info?.mint_authority ?? null, liq: current.pool?.reserve_in_usd ?? null }, checkedAt: Date.now() });
+  wl.push({ address: current.address, symbol: current.symbol, snapshot: { mint: authState(current.info?.mint_authority), liq: current.pool?.liq_total_usd ?? current.pool?.reserve_in_usd ?? null, verdict: current.verdict.verdict }, checkedAt: Date.now() });
   setWL(wl);
   $('#statusLine').textContent = t('addedWatch');
   refreshWatchlist();
@@ -732,7 +1084,6 @@ $('#langToggle').addEventListener('click', () => {
 });
 
 /* ---------- init ---------- */
-applyLang();
-refreshWatchlist();
+applyLang(); // juga memanggil refreshWatchlist()
 const params = new URLSearchParams(location.search);
 if (params.get('t')) { $('#tokenInput').value = params.get('t'); checkToken(params.get('t')); }

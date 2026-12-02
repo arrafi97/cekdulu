@@ -29,8 +29,8 @@
 
     <form id="checkForm" class="check-form" autocomplete="off">
       <label class="sr-only" for="tokenInput" data-i18n="inputLabel">Alamat token atau nama token</label>
-      <input id="tokenInput" type="text" spellcheck="false"
-        data-i18n-ph="inputPh" placeholder="Tempel alamat token Solana, mis. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">
+      <input id="tokenInput" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="search"
+        data-i18n-ph="inputPh" placeholder="Tempel alamat token, atau ketik nama (mis. bonk)">
       <button type="submit" class="btn-primary" data-i18n="checkBtn">Cek Token</button>
     </form>
     <p class="examples"><span data-i18n="tryLabel">Coba contoh:</span>
@@ -38,9 +38,33 @@
       <button type="button" class="chip" data-token="4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R">RAY</button>
       <button type="button" class="chip" data-token="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
       <button type="button" class="chip" data-token="So11111111111111111111111111111111111111112">SOL</button>
+      <button type="button" class="chip" data-token="bonk">“bonk”</button>
     </p>
+    <p class="privacy-note" data-i18n="privacyNote">Tidak perlu login, tidak perlu hubungkan dompet. Gratis.</p>
     <p id="statusLine" class="status" role="status" aria-live="polite"></p>
     <p id="queueLine" class="queue" role="status" aria-live="polite"></p>
+
+    <div id="pickBox" class="card pick-box" hidden>
+      <h3 data-i18n="pickTitle">Pilih token yang kamu maksud</h3>
+      <p class="muted" data-i18n="pickWarn">Diurutkan dari likuiditas terbesar.</p>
+      <ul id="pickList" class="pick-list"></ul>
+      <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
+    </div>
+
+    <div class="howto" id="howto">
+      <h2 class="howto-title" data-i18n="howTitle">Cara pakai (30 detik)</h2>
+      <ol class="howto-steps">
+        <li><span class="step-n">1</span><span data-i18n="how1">Salin alamat token dari grup WA/Telegram, atau ketik namanya (mis. “bonk”).</span></li>
+        <li><span class="step-n">2</span><span data-i18n="how2">Tempel di kotak atas, lalu tekan Cek Token.</span></li>
+        <li><span class="step-n">3</span><span data-i18n="how3">Baca warnanya dan alasannya.</span></li>
+      </ol>
+      <ul class="legend">
+        <li><span class="pill green" data-i18n="verdictGreen">HIJAU</span> <span data-i18n="legendGreen">tidak ada sinyal bahaya</span></li>
+        <li><span class="pill yellow" data-i18n="verdictYellow">KUNING</span> <span data-i18n="legendYellow">ada yang perlu diwaspadai</span></li>
+        <li><span class="pill red" data-i18n="verdictRed">MERAH</span> <span data-i18n="legendRed">banyak sinyal bahaya</span></li>
+      </ul>
+      <details class="what-addr"><summary data-i18n="whatAddr">Apa itu alamat token?</summary><p data-i18n="whatAddrText"></p></details>
+    </div>
   </section>
 
   <section id="result" class="result" hidden>
@@ -66,14 +90,15 @@
         <button type="button" id="copyLink" class="btn-secondary" data-i18n="copyLink">Salin Link</button>
         <a id="jupiterLink" class="btn-jup" href="#" target="_blank" rel="noopener" hidden data-i18n="buyJup">Beli lewat Jupiter ↗</a>
       </div>
-      <p class="attrib">Data by CoinGecko API</p>
+      <p class="verdict-note" data-i18n="verdictNote">Sinyal risiko, bukan saran keuangan.</p>
+      <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
     </article>
 
     <article class="card price-card">
       <h3 data-i18n="priceTitle">Harga dalam Rupiah</h3>
       <p class="price-big"><span id="priceIdr">—</span> <span class="price-change" id="priceChange"></span></p>
       <p class="price-sub"><span id="priceUsd">—</span> · <span id="priceMeta">—</span></p>
-      <canvas id="chart" width="640" height="180" aria-label="Grafik harga 7 hari"></canvas>
+      <canvas id="chart" width="640" height="180" role="img" aria-label="Grafik harga 7 hari"></canvas>
       <p class="chart-note" id="chartNote"></p>
       <div class="calc">
         <label for="calcAmount" data-i18n="calcLabel">Kalau aku punya Rp100.000, dapat berapa token?</label>
@@ -83,7 +108,7 @@
           <span class="calc-out" id="calcOut">—</span>
         </div>
       </div>
-      <p class="attrib">Data by CoinGecko API</p>
+      <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
     </article>
   </section>
 
@@ -92,12 +117,12 @@
     <p data-i18n="walletSub">Tempel alamat dompet Solana. CekDulu menampilkan token SPL di dompet itu dan memberi verdict untuk masing-masing — tanpa menghubungkan dompet, tanpa tanda tangan, tanpa biaya.</p>
     <form id="walletForm" class="check-form" autocomplete="off">
       <label class="sr-only" for="walletInput" data-i18n="walletLabel">Alamat dompet Solana</label>
-      <input id="walletInput" type="text" spellcheck="false" data-i18n-ph="walletPh" placeholder="Alamat dompet Solana, mis. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA…">
+      <input id="walletInput" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="search" data-i18n-ph="walletPh" placeholder="Tempel alamat dompet Solana">
       <button type="submit" class="btn-primary" data-i18n="walletBtn">Cek Dompet</button>
     </form>
     <p id="walletStatus" class="status" role="status" aria-live="polite"></p>
     <ul id="walletList" class="wallet-list"></ul>
-    <p class="attrib">Data by CoinGecko API</p>
+    <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
   </section>
 
   <section id="pantau" class="card">
@@ -105,7 +130,7 @@
     <p data-i18n="watchSub">Token yang kamu pantau disimpan di perangkat ini saja (localStorage). Setiap kali dibuka, CekDulu mengecek ulang dan memberi tahu kalau ada yang berubah.</p>
     <ul id="watchList" class="watch-list"></ul>
     <p id="watchEmpty" class="muted" data-i18n="watchEmpty">Belum ada token di Daftar Pantau. Cek sebuah token lalu tekan “Tambah ke Daftar Pantau”.</p>
-    <p class="attrib">Data by CoinGecko API</p>
+    <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
   </section>
 
   <section id="belajar">
@@ -117,7 +142,7 @@
 
 <footer class="footer wrap">
   <p><strong data-i18n="disclaimerTitle">Penting:</strong> <span data-i18n="disclaimer">CekDulu memberi sinyal risiko, bukan saran keuangan. Verdict dihitung dari data onchain yang tersedia saat dicek dan bisa berubah kapan saja. Selalu lakukan riset sendiri sebelum membeli apa pun.</span></p>
-  <p class="attrib">Data by CoinGecko API · GeckoTerminal · <span data-i18n="footerNote">Dibangun untuk Long Tail – CoinGecko API Hackathon on Solana, Consumer Apps track.</span></p>
+  <p class="attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a> (CoinGecko + GeckoTerminal onchain DEX data) · <span data-i18n="footerNote">Dibangun untuk Long Tail – CoinGecko API Hackathon on Solana, Consumer Apps track.</span></p>
 </footer>
 
 <script src="app.js"></script>
