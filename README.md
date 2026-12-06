@@ -7,7 +7,7 @@
 
 > **CekDulu memberi sinyal risiko, bukan saran keuangan.** Verdict dihitung dari data onchain yang tersedia saat dicek dan bisa berubah kapan saja.
 
-**Live demo:** https://arrafi97.github.io/cekdulu/ (aktifkan GitHub Pages di repo ini — lihat "Menjalankan" di bawah)
+**Live demo:** https://arrafi97.github.io/cekdulu/ (langsung jalan di browser, tanpa login, tanpa API key)
 
 **Dibangun sejak 2 Desember 2026** untuk [Long Tail – CoinGecko API Hackathon on Solana](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data), Consumer Apps track (Superteam Earn). Deadline 15 Des 2026 23:59 UTC.
 
@@ -100,13 +100,9 @@ Data by CoinGecko API — atribusi "Data by CoinGecko API" tampil di setiap kart
 
 > Diambil 2 Des 2026 malam, lebar layar ponsel 375 px, data live.
 
-![Beranda dengan "Cara pakai" 3 langkah dan arti warna](screenshots/beranda-cara-pakai.png)
-![Cek token JUP — Kuning](screenshots/cek-jup.png)
-![Cek token RAY — Merah](screenshots/cek-ray.png)
-![Cek token BONK — Hijau](screenshots/cek-bonk.png)
-![Token pump.fun baru — Merah](screenshots/cek-token-baru-merah.png)
-![Pilih token saat nama mirip (penangkal token tiruan)](screenshots/pilih-token.png)
-![Daftar Pantau & Belajar](screenshots/pantau-belajar.png)
+| Beranda | Hijau | Kuning | Merah |
+|---|---|---|---|
+| ![Beranda dengan "Cara pakai" 3 langkah dan arti warna](screenshots/beranda-cara-pakai.png) | ![Cek token BONK — Hijau](screenshots/cek-bonk.png) | ![Cek token JUP — Kuning](screenshots/cek-jup.png) | ![Token pump.fun baru — Merah](screenshots/cek-token-baru-merah.png) |
 
 ## Pengujian
 
@@ -124,6 +120,8 @@ Diuji ulang 2 Des 2026 malam (WIB) dengan headless Chromium, lebar 375 px dan 12
 | Nama tak dikenal ("xyzqqnotatoken") | "Tidak ada token Solana bernama …" |
 | Nama ambigu ("bonk", "jup") | daftar pilihan; yang terdaftar di CoinGecko di atas, tiruan bertanda "Tidak terdaftar" |
 | Cek dompet (data RPC tiruan) | 3 token dicek, "1 dari 3 token berisiko MERAH" |
+
+**Cek ulang 6 Des 2026** (aplikasi live, API keyless): JUP **KUNING** (top-10 holder 64,67%), RAY **MERAH** (top-10 holder 82,98%), BONK **HIJAU** (top-10 holder 40,78%) — verdict sama dengan 2 Des; harga berubah mengikuti pasar.
 
 Toggle ID/EN mengubah juga alasan verdict. Tidak ada scroll horizontal di 375 px.
 
